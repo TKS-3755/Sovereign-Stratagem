@@ -1,0 +1,7 @@
+(--- terminal build ---)
+define seed_now:
+    Let a number be called now
+    read the clock into now
+    give back now mod 2147483647
+
+set webmode to 0

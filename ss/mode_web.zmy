@@ -1,0 +1,5 @@
+(--- web build: the page sends the seed ---)
+define seed_now:
+    give back 20260101
+
+set webmode to 1

@@ -1,0 +1,105 @@
+(=============================================================================)
+(              GAME FLOW: HISTORY, REPETITION, ENDINGS, RESETS                )
+(=============================================================================)
+(result: 0 playing, 1 White wins, 2 Black wins, 3 draw)
+(endwhy: 1 Sovereign taken (mate)  2 immobilized  3 both immobilized  4 threefold)
+(        5 eighty-move rule  6 resignation  7 draw claimed  8 no material after the reset)
+make endwhy a global number
+make inreset a global number
+
+define pos_hash:
+    Let a number be called h
+    set h to turn + 1
+    for s from 0 to 120:
+        set h to (h * 1000003) + (item s of sp) + (32 * item s of sc) + (64 * item s of sf)
+        if item s of sz is greater than 0:
+            set h to h + 5000
+        if item s of sm is greater than 0:
+            set h to h + 9000 + (item s of sm * 77)
+    give back h
+
+(Can this colour still hope to take a Sovereign?  Illusionists, Falconers and base Mimics cannot.)
+define has_force with col:
+    Let a number be called t
+    for s from 0 to 120:
+        if item s of sp is not 0 and item s of sc is col:
+            set t to item s of sp
+            if t is 3 or t is 4:
+                give back 1
+            if t is at least 5 and t is not 13 and t is not 14 and t is not 20:
+                give back 1
+            if t is 20:
+                if item s of sf is not 0 and item s of sf is not 13 and item s of sf is not 14:
+                    give back 1
+                for k from 0 to 2:
+                    if item k of barr is not 13 and item k of barr is not 14 and item k of barr is not 20:
+                        give back 1
+    give back 0
+
+define reset_check:
+    if has_force(0) is 0 and has_force(1) is 0 and item 0 of seals is 0 and item 1 of seals is 0:
+        if resetdone is 0:
+            set resetdone to 1
+            set item 0 of seals to 5
+            set item 1 of seals to 5
+            for k from 0 to 2:
+                set item (item k of barr) of supply to 4
+            set inreset to 1
+    give back 0
+
+routine start_history:
+    set item 0 of hist_h to pos_hash()
+
+(Is the game over after the last move?  Sets result and endwhy.)
+define check_end:
+    Let a number be called reps
+    Let a number be called nlegal
+    Let a number be called nother
+    Let a number be called inchk
+    set gameover to 0
+    set reps to 0
+    for i from 0 to plycount:
+        if item i of hist_h is item plycount of hist_h:
+            add 1 to reps
+    if reps is at least 3:
+        set gameover to 1
+        set result to 3
+        set endwhy to 4
+        give back 0
+    if momentum is at least 160:
+        set gameover to 1
+        set result to 3
+        set endwhy to 5
+        give back 0
+    call reset_check
+    if has_force(0) is 0 and has_force(1) is 0 and item 0 of seals is 0 and item 1 of seals is 0:
+        set gameover to 1
+        set result to 3
+        set endwhy to 8
+        give back 0
+    set nlegal to gen_legal(turn, 0)
+    if nlegal is 0:
+        set gameover to 1
+        set inchk to sov_attacked(turn)
+        if inchk is 1:
+            set endwhy to 1
+            set result to 2 - turn
+            give back 0
+        set nother to gen_legal(1 - turn, 0)
+        if nother is greater than 0:
+            set endwhy to 2
+            set result to 2 - turn
+        else:
+            set endwhy to 3
+            set result to 3
+    give back 0
+
+(Apply a move to the real game and record it)
+define apply_move with fr and tt and kd and ax:
+    set item plycount of hist_from to fr
+    set item plycount of hist_to to tt
+    set item plycount of hist_kind to kd
+    set item plycount of hist_aux to ax
+    call do_move with fr and tt and kd and ax
+    set item plycount of hist_h to pos_hash()
+    give back 0

@@ -1,0 +1,157 @@
+(=============================================================================)
+(                        LOADING AN SS-FEN POSITION                           )
+(=============================================================================)
+make ldpos a global number
+
+(Read a square such as e4 or k11 from inb at ldpos; returns the square or -1; moves ldpos on)
+define read_sq_at:
+    Let a number be called fl
+    Let a number be called rk
+    Let a number be called b
+    set b to lower(item ldpos of inb)
+    if b is less than 97 or b is greater than 107:
+        give back -1
+    set fl to b - 97
+    add 1 to ldpos
+    set rk to 0
+    set b to item ldpos of inb
+    while b is at least 48 and b is at most 57:
+        set rk to (rk * 10) + b - 48
+        add 1 to ldpos
+        set b to item ldpos of inb
+    if rk is less than 1 or rk is greater than 11:
+        give back -1
+    give back ((rk - 1) * 11) + fl
+
+define read_num_at:
+    Let a number be called v
+    Let a number be called b
+    set v to 0
+    set b to item ldpos of inb
+    while b is at least 48 and b is at most 57:
+        set v to (v * 10) + b - 48
+        add 1 to ldpos
+        set b to item ldpos of inb
+    give back v
+
+(Piece type for a placement letter (either case), or 0)
+define type_of_letter with b:
+    Let a number be called u
+    set u to b
+    if u is at least 97:
+        set u to u - 32
+    if u is 76:
+        give back 1
+    if u is 80:
+        give back 2
+    if u is 70:
+        give back 3
+    if u is 86:
+        give back 4
+    give back class_of(u)
+
+(load placement [pool] white black turn extras halfclock fullmove)
+define cmd_load:
+    Let a number be called row
+    Let a number be called fl
+    Let a number be called b
+    Let a number be called t
+    Let a number be called n
+    Let a number be called ty
+    Let a number be called sq
+    Let a number be called stop
+    if ntok is less than 6:
+        print "  load needs a full SS-FEN."
+        give back 0
+    run clear_board
+    for k from 0 to 2:
+        set item k of barr to 0
+    (placement)
+    set row to 10
+    set fl to 0
+    for i from item 1 of toks to (item 1 of toke) - 1:
+        set b to item i of inb
+        if b is at least 48 and b is at most 57:
+            set n to 0
+            set stop to i
+            while stop is less than (item 1 of toke) and item stop of inb is at least 48 and item stop of inb is at most 57:
+                set n to (n * 10) + (item stop of inb) - 48
+                add 1 to stop
+            if i is 0 or (item (i - 1) of inb is less than 48 or item (i - 1) of inb is greater than 57):
+                add n to fl
+        else if b is 47:
+            set row to row - 1
+            set fl to 0
+        else:
+            set t to type_of_letter(b)
+            if t is not 0 and row is at least 0 and fl is at most 10:
+                set sq to (row * 11) + fl
+                set item sq of sp to t
+                set item sq of sc to 0
+                if b is at least 97:
+                    set item sq of sc to 1
+                add 1 to fl
+    (pool [4Z4B4S])
+    set n to 0
+    set ldpos to (item 2 of toks) + 1
+    for k from 0 to 2:
+        set b to item ldpos of inb
+        if b is at least 48 and b is at most 57:
+            set stop to read_num_at()
+            set ty to class_of(item ldpos of inb)
+            if ty is not 0:
+                set item k of barr to ty
+                set item ty of supply to stop
+            add 1 to ldpos
+    set item 0 of seals to tok_num(3)
+    set item 1 of seals to tok_num(4)
+    set turn to 0
+    if lower(item (item 5 of toks) of inb) is 98:
+        set turn to 1
+    set firstside to turn
+    (extras)
+    if ntok is greater than 6:
+        set ldpos to item 6 of toks
+        while ldpos is less than item 6 of toke:
+            set b to lower(item ldpos of inb)
+            if b is 108:
+                add 3 to ldpos
+                set item 0 of lostp to read_num_at()
+                add 1 to ldpos
+                set item 1 of lostp to read_num_at()
+            else if b is 114:
+                add 3 to ldpos
+                set resetdone to read_num_at()
+            else if b is 109:
+                add 3 to ldpos
+                set sq to read_sq_at()
+                add 1 to ldpos
+                set t to read_num_at()
+                add 1 to ldpos
+                set n to read_num_at()
+                if sq is at least 0:
+                    set item sq of sf to t
+                    set item sq of sm to n
+            else if b is 122:
+                add 2 to ldpos
+                set sq to read_sq_at()
+                add 1 to ldpos
+                set n to read_num_at()
+                if sq is at least 0:
+                    set item sq of sz to n
+            else:
+                add 1 to ldpos
+            while ldpos is less than item 6 of toke and item ldpos of inb is not 44:
+                add 1 to ldpos
+            add 1 to ldpos
+    if ntok is greater than 7:
+        set halfclock to tok_num(7)
+    if ntok is greater than 8:
+        set fullmove to tok_num(8)
+    set plycount to 0
+    run start_history
+    set forced to 0
+    set listed to -1
+    set momentum to halfclock
+    call snapshot_start
+    give back 0

@@ -1,0 +1,170 @@
+(=============================================================================)
+(                         TERMINAL AND WEB OUTPUT                             )
+(=============================================================================)
+make webmode a global number
+
+define esc_set with code:
+    write char 27, "[", code, "m"
+    give back 0
+
+routine esc_off:
+    write char 27, "[0m"
+
+define piece_letter_at with sq:
+    Let a number be called t
+    set t to et(sq)
+    give back item t of letter
+
+(Print one board square, 3 columns wide)
+define show_cell with sq:
+    Let a number be called row
+    Let a number be called fl
+    Let a number be called bg
+    Let a number be called col
+    Let a number be called mark
+    Let a number be called ch
+    set row to item sq of rowof
+    set fl to item sq of colof
+    set bg to 236
+    if (row + fl) mod 2 is 1:
+        set bg to 238
+    if row is 5:
+        set bg to 94
+    if in_citadel(sq, 0) is 1 or in_citadel(sq, 1) is 1:
+        set bg to 24
+        if (row + fl) mod 2 is 1:
+            set bg to 25
+    write char 27, "[48;5;", bg, "m"
+    if item sq of sp is 0:
+        write char 27, "[90m", " . "
+    else:
+        set col to item sq of sc
+        set mark to 32
+        if item sq of sz is greater than 0:
+            set mark to 42
+        else if item sq of sm is greater than 0:
+            set mark to 126
+        set ch to piece_letter_at(sq)
+        if col is 0:
+            write char 27, "[1;97m", " ", char ch
+        else:
+            set ch to ch + 32
+            write char 27, "[1;91m", " ", char ch
+        write char mark
+    write char 27, "[0m"
+    give back 0
+
+routine show_board_term:
+    print ""
+    write "     "
+    for fl from 0 to 10:
+        write " ", char 65 + fl, " "
+    print ""
+    for row from 10 to 0 by -1:
+        if row is less than 9:
+            write "  ", row + 1, "  "
+        else:
+            write " ", row + 1, "  "
+        for fl from 0 to 10:
+            call show_cell with (row * 11) + fl
+        print "  ", row + 1
+    write "     "
+    for fl from 0 to 10:
+        write " ", char 65 + fl, " "
+    print ""
+    print ""
+
+(Print the letters of the three barracks classes with the pieces left)
+routine show_barracks:
+    write "  Barracks: "
+    for k from 0 to 2:
+        write char (item (item k of barr) of letter), " x", item (item k of barr) of supply, "   "
+    print ""
+    print "  Seals: White ", item 0 of seals, "   Black ", item 1 of seals, "     Move ", fullmove, "   (clock ", halfclock, ", momentum ", momentum, ")"
+
+(Write the SSN text of listed move i)
+define print_text with i:
+    for k from 0 to (item i of mtl) - 1:
+        write char item ((i * 48) + k) of mtxt
+    give back 0
+
+(--- SS-FEN ---)
+define fen_char with sq:
+    Let a number be called ch
+    set ch to item (item sq of sp) of letter
+    if item sq of sp is 20:
+        set ch to 77
+    if item sq of sc is 1:
+        set ch to ch + 32
+    give back ch
+
+routine write_fen:
+    Let a number be called empties
+    Let a number be called extra
+    for row from 10 to 0 by -1:
+        set empties to 0
+        for fl from 0 to 10:
+            if item ((row * 11) + fl) of sp is 0:
+                add 1 to empties
+            else:
+                if empties is greater than 0:
+                    write empties
+                    set empties to 0
+                write char fen_char((row * 11) + fl)
+        if empties is greater than 0:
+            write empties
+        if row is greater than 0:
+            write "/"
+    write " ["
+    for k from 0 to 2:
+        write item (item k of barr) of supply, char item (item k of barr) of letter
+    write "] ", item 0 of seals, " ", item 1 of seals, " "
+    if turn is 0:
+        write "w"
+    else:
+        write "b"
+    write " "
+    set extra to 0
+    if item 0 of lostp is not 0 or item 1 of lostp is not 0:
+        write "lp=", item 0 of lostp, "/", item 1 of lostp
+        set extra to 1
+    if resetdone is 1:
+        if extra is 1:
+            write ","
+        write "rs=1"
+        set extra to 1
+    for sq from 0 to 120:
+        if item sq of sp is 20 and (item sq of sf is not 0 or item sq of sm is not 0):
+            if extra is 1:
+                write ","
+            write "mf=", char 97 + (item sq of colof), item sq of rowof + 1, ":", item sq of sf, ":", item sq of sm
+            set extra to 1
+        if item sq of sz is not 0:
+            if extra is 1:
+                write ","
+            write "z=", char 97 + (item sq of colof), item sq of rowof + 1, ":", item sq of sz
+            set extra to 1
+    if extra is 0:
+        write "-"
+    print " ", halfclock, " ", fullmove
+
+(--- the web page protocol: one line per fact ---)
+routine emit_web:
+    Let a number be called n
+    print "G ", turn, " ", result, " ", endwhy, " ", item 0 of seals, " ", item 1 of seals, " ", halfclock, " ", momentum, " ", fullmove, " ", resetdone, " ", item 0 of lostp, " ", item 1 of lostp, " ", plycount, " ", sov_attacked(turn)
+    write "B"
+    for k from 0 to 2:
+        write " ", item k of barr, " ", item (item k of barr) of supply
+    print ""
+    for sq from 0 to 120:
+        if item sq of sp is not 0:
+            print "P ", sq, " ", item sq of sp, " ", item sq of sc, " ", item sq of sf, " ", item sq of sz, " ", item sq of sm
+    write "F "
+    run write_fen
+    if gameover is 0:
+        set n to list_moves()
+        for i from 0 to n - 1:
+            write "L ", i, " ", item i of mfrom, " ", item i of mto, " ", item i of mkind, " ", item i of maux, " "
+            call print_text with i
+            print ""
+    print "E"

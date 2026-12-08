@@ -1,0 +1,421 @@
+(=============================================================================)
+(          DISPATCH, DROPS, MAKING MOVES, CHECK AND LEGAL MOVES               )
+(=============================================================================)
+define swap_sq with s1 and s2:
+    Let a number be called tmp
+    set tmp to item s1 of sp
+    set item s1 of sp to item s2 of sp
+    set item s2 of sp to tmp
+    set tmp to item s1 of sc
+    set item s1 of sc to item s2 of sc
+    set item s2 of sc to tmp
+    set tmp to item s1 of sf
+    set item s1 of sf to item s2 of sf
+    set item s2 of sf to tmp
+    set tmp to item s1 of sz
+    set item s1 of sz to item s2 of sz
+    set item s2 of sz to tmp
+    set tmp to item s1 of sm
+    set item s1 of sm to item s2 of sm
+    set item s2 of sm to tmp
+    give back 0
+
+(Illusionist: swap with a friendly piece anywhere; neither may stand in the enemy Citadel)
+define gen_illusion with sq and col:
+    Let a number be called ok
+    Let a number be called tt
+    Let a number be called start
+    if near_inq(sq) is 1:
+        give back 0
+    if in_citadel(sq, 1 - col) is 1:
+        give back 0
+    for ts from 0 to 120:
+        if ts is not sq and item ts of sp is not 0 and item ts of sc is col:
+            set ok to 1
+            set tt to et(ts)
+            if tt is 2 or tt is 7 or tt is 15 or tt is 13:
+                set ok to 0
+            if item ts of sp is 20 and item ts of sf is 0:
+                set ok to 0
+            if tt is 1 and in_citadel(sq, col) is 0:
+                set ok to 0
+            if in_citadel(ts, 1 - col) is 1:
+                set ok to 0
+            if near_inq(ts) is 1:
+                set ok to 0
+            if ok is 1:
+                call addmv with sq and ts and 8 and 0
+                if tt is 12 and item ts of sz is 0 and item ts of sm is 0:
+                    (the Mystic now stands where the Illusionist was and may move again)
+                    call swap_sq with sq and ts
+                    set start to mn
+                    call gen_slide with sq and 4 and 7 and 10
+                    for i from start to mn - 1:
+                        set item i of maux to item i of mto
+                        set item i of mto to ts
+                        set item i of mkind to 9
+                    call swap_sq with sq and ts
+    give back 0
+
+(Mimic: change form (the whole turn) or back to the base form)
+define gen_transform with sq and col:
+    Let a number be called cl
+    if near_inq(sq) is 1:
+        give back 0
+    if item sq of sf is not 0:
+        call addmv with sq and sq and 12 and 0
+    if item sq of sm is 0:
+        for k from 0 to 2:
+            set cl to item k of barr
+            if cl is not 20 and cl is not 8 and cl is not item sq of sf:
+                call addmv with sq and sq and 12 and cl
+    give back 0
+
+(All pseudo-legal moves of the piece on sq.  thr = 1: for check detection only.)
+define gen_piece with sq and thr:
+    Let a number be called col
+    Let a number be called t
+    set col to item sq of sc
+    set t to et(sq)
+    if item sq of sz is greater than 0:
+        give back 0
+    if item sq of sp is 20 and thr is 0:
+        call gen_transform with sq and col
+    if item sq of sp is 20 and item sq of sm is greater than 0:
+        give back 0
+    if t is 1:
+        call gen_sovereign with sq and col
+    else if t is 2:
+        call gen_sentinel with sq and col
+    else if t is 3:
+        call gen_pike with sq and col and 0
+    else if t is 4:
+        call gen_pike with sq and col and 1
+    else if t is 5:
+        call gen_jumps with sq and col and 0 and thr
+    else if t is 6:
+        call gen_artillery with sq
+    else if t is 7:
+        call gen_slide with sq and 0 and 3 and 10
+    else if t is 8:
+        call gen_jumps with sq and col and 1 and thr
+    else if t is 9:
+        call gen_zealot with sq and col
+    else if t is 10:
+        call gen_ranger with sq and col
+    else if t is 11:
+        call gen_hoplite with sq and col
+    else if t is 12:
+        call gen_slide with sq and 4 and 7 and 10
+    else if t is 13:
+        if thr is 0:
+            call gen_illusion with sq and col
+    else if t is 14:
+        call gen_falconer with sq and col and thr
+    else if t is 15:
+        call gen_steps with sq and col and 0 and 7
+    else if t is 16:
+        call gen_golem with sq and col
+    else if t is 17:
+        if near_inq(sq) is 0:
+            call gen_jumps with sq and col and 2 and thr
+    else if t is 18:
+        call gen_necro with sq and col
+    else if t is 19:
+        call gen_dragoon with sq and col
+    else if t is 20:
+        call gen_slide with sq and 0 and 3 and 1
+    give back 0
+
+(Drops: any empty square of the own Citadel or next to the own Sovereign (Assassin: also the Frontier))
+define gen_drops with col:
+    Let a number be called ks
+    Let a number be called cl
+    Let a number be called ok
+    Let a number be called kr
+    Let a number be called kf
+    Let a number be called dr
+    Let a number be called df
+    if item col of seals is 0:
+        give back 0
+    set ks to ksq_of(col)
+    set kr to item ks of rowof
+    set kf to item ks of colof
+    for k from 0 to 2:
+        set cl to item k of barr
+        if item cl of supply is greater than 0:
+            for sq from 0 to 120:
+                if item sq of sp is 0:
+                    set ok to 0
+                    if in_citadel(sq, col) is 1:
+                        set ok to 1
+                    set dr to (item sq of rowof) - kr
+                    set df to (item sq of colof) - kf
+                    if dr is at least -1 and dr is at most 1 and df is at least -1 and df is at most 1:
+                        set ok to 1
+                    if cl is 8 and item sq of rowof is 5:
+                        set ok to 1
+                    if ok is 1 and near_inq(sq) is 0:
+                        call addmv with cl and sq and 10 and 0
+    give back 0
+
+(Does move i capture the piece on target?)
+define move_hits with i and target:
+    Let a number be called kd
+    Let a number be called fr
+    Let a number be called tt
+    Let a number be called dr
+    Let a number be called df
+    Let a number be called nb
+    set kd to item i of mkind
+    set tt to item i of mto
+    if kd is 0 or kd is 4 or kd is 5:
+        if tt is target:
+            give back 1
+        give back 0
+    if kd is 3:
+        set fr to item i of mfrom
+        set dr to ((item tt of rowof) - (item fr of rowof)) / 3
+        set df to ((item tt of colof) - (item fr of colof)) / 3
+        for n from 1 to 2:
+            set nb to sqof((item fr of rowof) + (dr * n), (item fr of colof) + (df * n))
+            if nb is target:
+                give back 1
+    give back 0
+
+(Is the Sovereign of colour col attacked by an enemy piece?)
+define sov_attacked with col:
+    Let a number be called ks
+    Let a number be called base
+    Let a number be called found
+    Let a number be called t
+    set ks to ksq_of(col)
+    if ks is less than 0:
+        give back 0
+    set base to mn
+    set found to 0
+    for sq from 0 to 120:
+        if found is 0 and item sq of sp is not 0 and item sq of sc is not col:
+            set t to et(sq)
+            if t is not 13 and not (item sq of sp is 20 and item sq of sf is 0):
+                set mn to base
+                call gen_piece with sq and 1
+                for i from base to mn - 1:
+                    if found is 0 and move_hits(i, ks) is 1:
+                        set found to 1
+    set mn to base
+    give back found
+
+(--- applying a move ------------------------------------------------------)
+make g_cap a global number
+make g_pro a global number
+make g_drop a global number
+make g_cross a global number
+
+define remove_at with sq:
+    if item sq of sp is 3 or item sq of sp is 4:
+        add 1 to item (item sq of sc) of lostp
+    set item sq of sp to 0
+    set item sq of sc to 0
+    set item sq of sf to 0
+    set item sq of sz to 0
+    set item sq of sm to 0
+    set g_cap to 1
+    give back 0
+
+define move_piece with fr and tt:
+    set item tt of sp to item fr of sp
+    set item tt of sc to item fr of sc
+    set item tt of sf to item fr of sf
+    set item tt of sz to item fr of sz
+    set item tt of sm to item fr of sm
+    set item fr of sp to 0
+    set item fr of sc to 0
+    set item fr of sf to 0
+    set item fr of sz to 0
+    set item fr of sm to 0
+    give back 0
+
+(Captures at tt (if any) and moves the piece; handles Pikeman promotion and Dervish cleave)
+define step_to with fr and tt:
+    Let a number be called col
+    Let a number be called was
+    Let a number be called fw
+    Let a number be called nb
+    set col to item fr of sc
+    set was to item fr of sp
+    if item tt of sp is not 0:
+        call remove_at with tt
+    if home_side(item fr of rowof) is not home_side(item tt of rowof):
+        set g_cross to 1
+    call move_piece with fr and tt
+    set item tt of touched to 1
+    if was is 3:
+        set fw to 1
+        if col is 1:
+            set fw to -1
+        if ((item tt of rowof) - (item fr of rowof)) * fw is greater than 0:
+            if (col is 0 and item tt of rowof is at least 5) or (col is 1 and item tt of rowof is at most 5):
+                set item tt of sp to 4
+                set g_pro to 1
+    if et(tt) is 17 and near_inq(tt) is 0:
+        for k from 0 to 7:
+            set nb to sqof((item tt of rowof) + item k of dr8, (item tt of colof) + item k of df8)
+            if nb is at least 0:
+                if item nb of sc is not col and (item nb of sp is 3 or item nb of sp is 4):
+                    call remove_at with nb
+    give back 0
+
+(Apply a move for the side to move.  Trial calls save_state/restore_state around it.)
+define do_move with fr and tt and kd and ax:
+    Let a number be called col
+    Let a number be called fin
+    Let a number be called dr
+    Let a number be called df
+    Let a number be called nb
+    Let a number be called vic
+    set col to turn
+    set g_cap to 0
+    set g_pro to 0
+    set g_drop to 0
+    set g_cross to 0
+    for s from 0 to 120:
+        set item s of touched to 0
+        set item s of adjold to 0
+        if item s of sp is not 0:
+            set item s of adjold to near_inq(s)
+            if item s of sc is col:
+                if item s of sz is greater than 0:
+                    subtract 1 from item s of sz
+                if item s of sm is greater than 0:
+                    subtract 1 from item s of sm
+    set fin to tt
+    if kd is 10:
+        set item tt of sp to fr
+        set item tt of sc to col
+        set item tt of sf to 0
+        set item tt of sz to 0
+        set item tt of sm to 0
+        subtract 1 from item fr of supply
+        subtract 1 from item col of seals
+        set item tt of touched to 1
+        set g_drop to 1
+    else if kd is 0:
+        call step_to with fr and tt
+    else if kd is 1:
+        call move_piece with tt and ax
+        set item ax of touched to 1
+        if home_side(item fr of rowof) is not home_side(item tt of rowof):
+            set g_cross to 1
+        call move_piece with fr and tt
+        set item tt of touched to 1
+    else if kd is 3:
+        set dr to ((item tt of rowof) - (item fr of rowof)) / 3
+        set df to ((item tt of colof) - (item fr of colof)) / 3
+        for n from 1 to 2:
+            set nb to sqof((item fr of rowof) + (dr * n), (item fr of colof) + (df * n))
+            if item nb of sp is not 0:
+                call remove_at with nb
+        set g_cross to 1
+        call move_piece with fr and tt
+        set item tt of touched to 1
+    else if kd is 4:
+        call remove_at with tt
+        set fin to fr
+    else if kd is 5:
+        call remove_at with tt
+        if home_side(item fr of rowof) is not home_side(item ax of rowof):
+            set g_cross to 1
+        if ax is not fr:
+            call move_piece with fr and ax
+        set item ax of touched to 1
+        set fin to ax
+    else if kd is 7:
+        set item tt of sp to 3
+        set item tt of sc to col
+        set item tt of sf to 0
+        set item tt of sz to 0
+        set item tt of sm to 0
+        subtract 1 from item col of lostp
+        set item tt of touched to 1
+        set fin to fr
+    else if kd is 8:
+        call swap_sq with fr and tt
+        set item fr of touched to 1
+        set item tt of touched to 1
+        set fin to -1
+    else if kd is 9:
+        call swap_sq with fr and tt
+        set item fr of touched to 1
+        set item tt of touched to 1
+        if item ax of sp is not 0:
+            call remove_at with ax
+        if home_side(item fr of rowof) is not home_side(item ax of rowof):
+            set g_cross to 1
+        call move_piece with fr and ax
+        set item ax of touched to 1
+        set fin to -1
+    else if kd is 12:
+        set item fr of sf to ax
+        if ax is not 0:
+            set item fr of sm to 2
+        set item fr of touched to 1
+        set fin to fr
+    (Inquisitor: the one that moved rests one turn; every piece newly beside one is held)
+    if fin is at least 0 and kd is not 4 and kd is not 7 and kd is not 12:
+        if item fin of sp is not 0 and et(fin) is 15:
+            set item fin of sz to 1
+    for s from 0 to 120:
+        if item s of sp is not 0:
+            if near_inq(s) is 1:
+                if item s of adjold is 0 or item s of touched is 1:
+                    if item s of sz is 0:
+                        set item s of sz to 1
+    if g_cap is 1 or g_pro is 1 or g_drop is 1:
+        set halfclock to 0
+    else:
+        add 1 to halfclock
+    if g_cap is 1 or g_pro is 1 or g_drop is 1 or g_cross is 1:
+        set momentum to 0
+    else:
+        add 1 to momentum
+    add 1 to plycount
+    if turn is 1:
+        add 1 to fullmove
+    set turn to 1 - turn
+    give back 0
+
+(All legal moves of colour col go into the move list from index base up; mn is the end)
+define gen_legal with col and base:
+    Let a number be called endp
+    Let a number be called w
+    Let a number be called ok
+    Let a number be called saveturn
+    set saveturn to turn
+    set turn to col
+    set mn to base
+    for sq from 0 to 120:
+        if item sq of sp is not 0 and item sq of sc is col:
+            call gen_piece with sq and 0
+    call gen_drops with col
+    set endp to mn
+    set w to base
+    for i from base to endp - 1:
+        call save_state with 0
+        call do_move with item i of mfrom and item i of mto and item i of mkind and item i of maux
+        set ok to 1
+        if sov_attacked(col) is 1:
+            set ok to 0
+        if ok is 1 and item i of mkind is 10:
+            if sov_attacked(1 - col) is 1:
+                set ok to 0
+        call restore_state with 0
+        if ok is 1:
+            set item w of mfrom to item i of mfrom
+            set item w of mto to item i of mto
+            set item w of mkind to item i of mkind
+            set item w of maux to item i of maux
+            add 1 to w
+    set mn to w
+    set turn to saveturn
+    give back w - base

@@ -1,0 +1,238 @@
+(=============================================================================)
+(            SOVEREIGN'S STRATAGEM NOTATION (SSN) FOR THE LEGAL MOVES         )
+(=============================================================================)
+Create an array named mtxt with 33600 slots
+Create an array named mtl with 700 slots
+make tl a global number
+make tb a global number
+make nlist a global number
+
+define tput with code:
+    if tl is less than 47:
+        set item (tb + tl) of mtxt to code
+        add 1 to tl
+    give back 0
+
+define tput_sq with sq:
+    call tput with 97 + (item sq of colof)
+    if item sq of rowof is at least 9:
+        call tput with 49
+        call tput with 48 + (item sq of rowof) - 9
+    else:
+        call tput with 49 + (item sq of rowof)
+    give back 0
+
+define tput_sq_rank with sq:
+    if item sq of rowof is at least 9:
+        call tput with 49
+        call tput with 48 + (item sq of rowof) - 9
+    else:
+        call tput with 49 + (item sq of rowof)
+    give back 0
+
+(the degree mark, the guillemets: UTF-8 bytes)
+define tput_deg:
+    call tput with 194
+    call tput with 176
+    give back 0
+
+(Letter of a piece on a square in its current form, with a degree mark for a transformed Mimic)
+define tput_piece with sq:
+    call tput with item (et(sq)) of letter
+    if item sq of sp is 20 and item sq of sf is not 0:
+        call tput_deg
+    give back 0
+
+define tput_typ with t:
+    call tput with item t of letter
+    give back 0
+
+(Do two moves read the same without an origin?  Same piece letter, kind class and square.)
+define conflict with i and j:
+    if i is j:
+        give back 0
+    if item i of mkind is not item j of mkind:
+        give back 0
+    if item i of mto is not item j of mto:
+        give back 0
+    if item i of mkind is not 0 and item i of mkind is not 1:
+        give back 0
+    if et(item i of mfrom) is not et(item j of mfrom):
+        give back 0
+    if item (item i of mfrom) of sp is 20 and item (item j of mfrom) of sp is not 20:
+        give back 0
+    give back 1
+
+(Write the SSN of legal move i (state is the position before the move).  chk: 0 none, 1 +, 2 #)
+define write_move with i and chk and base:
+    Let a number be called fr
+    Let a number be called tt
+    Let a number be called kd
+    Let a number be called ax
+    Let a number be called sfile
+    Let a number be called srank
+    Let a number be called amb
+    Let a number be called ofile
+    Let a number be called orank
+    Let a number be called vic
+    Let a number be called col
+    Let a number be called dr
+    Let a number be called df
+    Let a number be called nb
+    Let a number be called prom
+    Let a number be called first
+    set fr to item i of mfrom
+    set tt to item i of mto
+    set kd to item i of mkind
+    set ax to item i of maux
+    set col to turn
+    set tl to 0
+    set tb to i * 48
+    if kd is 10:
+        call tput_typ with fr
+        call tput with 64
+        call tput_sq with tt
+    else if kd is 12:
+        call tput with 77
+        if ax is 0:
+            call tput with 194
+            call tput with 171
+            call tput_typ with item fr of sf
+            call tput_deg
+            call tput_sq with fr
+        else:
+            call tput_sq with fr
+            call tput with 194
+            call tput with 187
+            call tput_typ with ax
+            call tput_deg
+    else if kd is 8 or kd is 9:
+        call tput_piece with fr
+        call tput with 60
+        call tput with 62
+        call tput_sq with tt
+        if kd is 9:
+            call tput with 62
+            call tput with 62
+            if item ax of sp is not 0:
+                call tput with 120
+            call tput_sq with ax
+    else if kd is 4:
+        call tput_piece with fr
+        call tput with 33
+        call tput with 120
+        call tput_sq with tt
+    else if kd is 7:
+        call tput_piece with fr
+        call tput with 43
+        call tput with 70
+        call tput_sq with tt
+    else if kd is 3:
+        call tput_piece with fr
+        set dr to ((item tt of rowof) - (item fr of rowof)) / 3
+        set df to ((item tt of colof) - (item fr of colof)) / 3
+        for n from 1 to 2:
+            set nb to sqof((item fr of rowof) + (dr * n), (item fr of colof) + (df * n))
+            if item nb of sp is not 0:
+                call tput with 120
+                call tput_sq with nb
+        call tput_sq with tt
+    else:
+        (kinds 0, 1, 5: origin square only when two pieces of the same kind reach it)
+        call tput_piece with fr
+        set amb to 0
+        set ofile to 0
+        set orank to 0
+        for j from base to base + nlist - 1:
+            if conflict(i, j) is 1:
+                set amb to 1
+                if item (item j of mfrom) of colof is item fr of colof:
+                    set ofile to 1
+                if item (item j of mfrom) of rowof is item fr of rowof:
+                    set orank to 1
+        if amb is 1:
+            if ofile is 0:
+                call tput with 97 + (item fr of colof)
+            else if orank is 0:
+                call tput_sq_rank with fr
+            else:
+                call tput_sq with fr
+        if kd is 1:
+            call tput_sq with tt
+            call tput with 47
+            call tput_typ with item tt of sp
+            call tput_sq with tt
+            call tput with 45
+            call tput_sq with ax
+        else:
+            if item tt of sp is not 0:
+                call tput with 120
+                if et(fr) is 16:
+                    call tput_typ with item tt of sp
+            call tput_sq with tt
+            if et(fr) is 17 and near_inq(tt) is 0:
+                set first to 1
+                for k from 0 to 7:
+                    set nb to sqof((item tt of rowof) + item k of dr8, (item tt of colof) + item k of df8)
+                    if nb is at least 0:
+                        if item nb of sc is not col and item nb of sp is not 0 and (item nb of sp is 3 or item nb of sp is 4):
+                            if first is 1:
+                                call tput with 42
+                                set first to 0
+                            else:
+                                call tput with 44
+                            call tput with 120
+                            call tput_sq with nb
+            if kd is 5:
+                call tput with 62
+                call tput with 62
+                call tput_sq with ax
+            if item fr of sp is 3:
+                set prom to 0
+                if (col is 0 and item tt of rowof is at least 5) or (col is 1 and item tt of rowof is at most 5):
+                    if ((item tt of rowof) - (item fr of rowof)) * (1 - (2 * col)) is greater than 0:
+                        set prom to 1
+                if prom is 1:
+                    call tput with 61
+                    call tput with 86
+    if chk is 1:
+        call tput with 43
+    if chk is 2:
+        call tput with 35
+    set item i of mtl to tl
+    give back 0
+
+(List the legal moves of the side to move with their notation, check marks included.)
+define list_moves:
+    Let a number be called endl
+    Let a number be called col
+    Let a number be called chk
+    Let a number be called nopp
+    Let a number be called saved
+    Let a number be called fr
+    set col to turn
+    set endl to gen_legal(col, 0)
+    set nlist to endl
+    if nlist is greater than 700:
+        set nlist to 700
+        set endl to 700
+    set mn to endl
+    for i from 0 to endl - 1:
+        set chk to 0
+        call save_state with 1
+        set fr to item i of mfrom
+        call do_move with item i of mfrom and item i of mto and item i of mkind and item i of maux
+        if sov_attacked(1 - col) is 1:
+            set chk to 1
+        set nopp to gen_legal(1 - col, endl)
+        if nopp is 0:
+            if chk is 1:
+                set chk to 2
+            else:
+                if gen_legal(col, endl) is greater than 0:
+                    set chk to 2
+        call restore_state with 1
+        set mn to endl
+        call write_move with i and chk and 0
+    set mn to endl
+    give back endl

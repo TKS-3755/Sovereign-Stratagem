@@ -1,0 +1,17 @@
+(=============================================================================)
+(                                  START                                      )
+(=============================================================================)
+run init_tables
+run init_tables2
+set rngstate to seed_now()
+if webmode is 1:
+    call random_game with 0
+    run web_loop
+else:
+    print ""
+    print "  SOVEREIGN'S STRATAGEM: ORIGINAL        (type help for the commands)"
+    call random_game with 0
+    run cmd_cards
+    run show_all
+    run terminal_loop
+    print "  Good game."

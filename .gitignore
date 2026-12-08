@@ -5,3 +5,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 .env
+build/
+__pycache__/
+sovereign.zmy
+sovereign_web.zmy

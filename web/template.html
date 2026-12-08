@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sovereign's Stratagem: Original</title>
+<style>
+:root{--bg:#f4f1ea;--fg:#211f1a;--mut:#6d675b;--panel:#fffdf8;--line:#d8d1c0;--acc:#7a4b1e;--lt:#e9dfc8;--dk:#c4b48d;--cit:#d5a63a;--front:#9c8f6b;
+ --wp:#fbf7ec;--wpt:#2a2519;--bp:#2b2823;--bpt:#f1e8d2;--sel:#2f7d4f;--cap:#b3392b;--swap:#2c62b4;--hold:#3b7fb7;--warn:#a2331f}
+@media (prefers-color-scheme: dark){:root{--bg:#171613;--fg:#ece6d6;--mut:#a39c8a;--panel:#201e19;--line:#3b372d;--acc:#e0b074;--lt:#4a4435;--dk:#38342a;--cit:#8b6a1c;--front:#5d5440;
+ --wp:#ece3cc;--wpt:#241f14;--bp:#12110e;--bpt:#e8dec4;--sel:#58c283;--cap:#ee7766;--swap:#7aa7ec;--hold:#79b6e8;--warn:#ff8e7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Georgia,'Times New Roman',serif}
+header{padding:14px 16px 4px;max-width:1100px;margin:0 auto}
+h1{font-size:1.35rem;margin:0;letter-spacing:.02em}
+.sub{color:var(--mut);font-size:.85rem;margin:2px 0 0}
+main{max-width:1100px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.boardwrap{width:100%;max-width:700px}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:.95rem;min-height:2.2em}
+#turn{font-weight:bold}
+#turn.chk{color:var(--warn)}
+#board{display:grid;grid-template-columns:22px repeat(11,minmax(0,1fr)) 22px;grid-template-rows:repeat(11,auto) 22px;width:100%;user-select:none}
+.lab{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:.72rem}
+.sq{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:default}
+.sq.l{background:var(--lt)}.sq.d{background:var(--dk)}
+.sq.cit.l{background:color-mix(in srgb,var(--cit) 45%,var(--lt))}.sq.cit.d{background:color-mix(in srgb,var(--cit) 55%,var(--dk))}
+.sq.front{background:repeating-linear-gradient(135deg,var(--front) 0 6px,color-mix(in srgb,var(--front) 70%,var(--lt)) 6px 12px)}
+.sq.last::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px #e8c13a99;pointer-events:none}
+.sq.sel{outline:3px solid var(--sel);outline-offset:-3px;z-index:2}
+.sq.go{cursor:pointer}
+.sq.go::before{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:var(--sel);opacity:.8}
+.sq.go.occ::before{width:88%;height:88%;background:transparent;border:4px solid var(--cap);opacity:.9}
+.sq.go.swap::before{background:var(--swap);width:26%;height:26%}
+.sq.go.swap.occ::before{width:88%;height:88%;background:transparent;border:4px solid var(--swap)}
+.sq.go.raise::before{background:#3aa655}
+.sq.go.volley::before{width:88%;height:88%;background:transparent;border:4px dashed var(--cap)}
+.sq.go.impale::before{background:#d77a1d;width:34%;height:34%;border-radius:4px;transform:rotate(45deg)}
+.sq.mine{cursor:pointer}
+.pc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:clamp(11px,3.4vw,26px);font-family:Georgia,serif;box-shadow:0 1px 3px #0006;position:relative;z-index:1}
+.pc.w{background:var(--wp);color:var(--wpt);border:2px solid #8d826a}
+.pc.b{background:var(--bp);color:var(--bpt);border:2px solid #000}
+.pc.k{border-radius:30%}
+.pc.held{box-shadow:0 0 0 3px var(--hold),0 1px 3px #0006}
+.pc.rest{box-shadow:0 0 0 3px #b58cd6,0 1px 3px #0006}
+.pc small{position:absolute;right:-1px;top:-3px;font-size:.55em;line-height:1;background:var(--panel);color:var(--fg);border-radius:6px;padding:0 2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.panel h2{margin:0 0 8px;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+button{font:inherit;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:flex;gap:8px;flex-wrap:wrap}
+.card{flex:1 1 90px;min-width:90px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);cursor:pointer;text-align:left}
+.card.sel{outline:3px solid var(--sel)}
+.card.off{opacity:.45;cursor:default}
+.card b{font-size:1.25rem;margin-right:6px;display:block}
+.card span{font-size:.8rem;color:var(--mut)}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}.pips i{width:10px;height:10px;border-radius:50%;background:var(--acc);display:inline-block}.pips i.u{background:transparent;border:1px solid var(--mut)}
+#rec{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;max-height:220px;overflow:auto}
+#rec span.n{color:var(--mut)}
+#msg{font-size:.9rem;min-height:1.4em}
+#msg.err{color:var(--warn)}
+#choose{display:none;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px dashed var(--acc);border-radius:8px}
+#choose.on{display:flex}
+#acts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);max-width:520px;width:calc(100% - 32px)}
+dialog::backdrop{background:#0008}
+select{font:inherit;padding:5px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;max-width:100%}
+.legend{font-size:.82rem}.legend div{padding:2px 0;border-bottom:1px solid var(--line)}.legend div.in{background:color-mix(in srgb,var(--cit) 25%,transparent)}
+.legend b{display:inline-block;width:1.5em}
+#win{font-weight:bold;color:var(--acc)}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:.8rem}
+</style>
+</head>
+<body>
+<header><h1>Sovereign's Stratagem: Original</h1><p class="sub">Two players, one screen. Click a piece, then a highlighted square. The engine is written in Zoomy and runs in this page as WebAssembly.</p></header>
+<main>
+<section class="boardwrap">
+ <div id="bar"><span id="turn">…</span><span id="seals"></span></div>
+ <div id="board"></div>
+ <div id="msg"></div>
+ <div id="choose"></div>
+ <div id="acts"></div>
+</section>
+<aside>
+ <div class="panel"><h2>Barracks (click a card, then a square to Call to Arms)</h2><div class="cards" id="cards"></div></div>
+ <div class="panel"><h2>Game</h2>
+  <div class="row"><button class="pri" id="bnew">New game…</button><button id="bundo">Undo</button><button id="bdraw">Claim draw</button><button id="bres">Resign</button></div>
+  <p id="win"></p>
+ </div>
+ <div class="panel"><h2>Type a move</h2><input type="text" id="typed" placeholder="SSN such as Fe4, Axd5, K@e5, I<>e4  (Enter)" autocomplete="off" spellcheck="false"><div class="sub" id="typedmsg"></div></div>
+ <div class="panel"><h2>Record</h2><div id="rec"></div><div class="row" style="margin-top:8px"><button id="bcopyrec">Copy record</button><button id="bcopyfen">Copy SS-FEN</button></div><div class="sub" id="fen" style="word-break:break-all"></div></div>
+ <div class="panel"><h2>Pieces in this game</h2><div class="legend" id="legend"></div></div>
+</aside>
+</main>
+<footer>Ambiguities in the rulebook were settled as written in RULES-REVIEW.md. Pieces with a blue ring are held by an Inquisitor; a purple ring means a Mimic is resting.</footer>
+<dialog id="dlg"><form method="dialog">
+ <h2 style="margin-top:0">New game</h2>
+ <p class="sub">Three mercenary classes fill the shared Barracks (four pieces each).</p>
+ <div class="row"><select id="c0"></select><select id="c1"></select><select id="c2"></select><button type="button" id="brand">Random</button></div>
+ <p><label>Moves first: <select id="first"><option value="white">White</option><option value="black">Black</option></select></label></p>
+ <div class="row"><button class="pri" value="go" id="bgo">Start</button><button value="cancel">Cancel</button></div>
+</form></dialog>
+<script>
+const WASM_B64="__WASM__";
+const WORKER=`__WORKER__`;
+const LET=['','L','P','F','V','C','A','R','K','Z','S','H','B','I','T','Q','G','W','N','D','M'];
+const NAME=['','Sovereign','Sentinel','Pikeman','Veteran','Cavalry','Artillery','Chariot','Assassin','Zealot','Ranger','Hoplite','Mystic','Illusionist','Falconer','Inquisitor','Golem','Dervish','Necromancer','Dragoon','Mimic'];
+const RULE=['','1 step any way; never leaves its Citadel.','1-2 squares in any straight line, jumping; never on or beyond row 6.','1 forward; captures diagonally forward. A step onto row 6 or beyond makes it a Veteran.','Moves and captures sideways too.','L-shaped leaper.','Rook moves; captures only by jumping exactly one screen piece.','Rook moves; cannot be swapped by the Illusionist.','1 step orthogonally or a 2-square diagonal leap; may be dropped on row 6.','1 diagonal step; after a capture it may take one extra step (Bloodlust).','1 step any way; Volley captures a piece exactly 5 squares away in a clear line, without moving.','1 forward or sideways; cannot be captured by an attacker in front of it.','Bishop moves; moves again when an Illusionist swaps with it.','Swaps with any friendly piece (not Sentinel, Chariot, Inquisitor, base Mimic); not into or out of the enemy Citadel.','Jumps 1-3 squares in a line. It cannot capture, but it gives check.','1 step. Pieces beside it lose abilities and are held for a turn.','1 orthogonal step; entering a foe pushes it one square, or crushes it if it cannot move.','Leaps exactly 2 orthogonally; Cleave removes adjacent enemy Pikemen and Veterans.','Up to 3 squares diagonally; Raise brings a lost Pikeman back beside it.','Up to 3 squares orthogonally; Impale charges 3 squares through 1-2 foes onto an empty square.','1 step; spend a turn to take a Barracks form, then rests 2 turns.'];
+const WHY={1:'Sovereign taken',2:'Immobilized: no legal move while the other side can move',3:'Both sides immobilized',4:'Threefold repetition',5:'Eighty moves without a capture, promotion, drop or crossing',6:'Resignation',7:'Draw claimed (fifty-move rule)',8:'No force left on either side after the reset'};
+const bytes=Uint8Array.from(atob(WASM_B64),c=>c.charCodeAt(0));
+const workerURL=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));
+function engine(lines){return new Promise(res=>{const w=new Worker(workerURL),ch=[];w.onmessage=e=>{const m=e.data;if(m.fd===1)ch.push(m.data);else if(m.done){let n=0;ch.forEach(c=>n+=c.length);const all=new Uint8Array(n);let o=0;ch.forEach(c=>{all.set(c,o);o+=c.length});w.terminate();res(new TextDecoder().decode(all)+(m.error?'\nERR '+m.error:''))}};w.postMessage({wasm:bytes.slice(),input:lines.join('\n')+'\n'})})}
+function parse(txt){
+ const v={pieces:{},moves:[],barr:[],G:null,fen:'',err:''};
+ for(const ln of txt.split('\n')){
+  if(ln.startsWith('G ')){const a=ln.split(' ').map(Number);v.G={turn:a[1],result:a[2],why:a[3],seals:[a[4],a[5]],half:a[6],mom:a[7],full:a[8],reset:a[9],lost:[a[10],a[11]],ply:a[12],check:a[13]}}
+  else if(ln.startsWith('B ')){const a=ln.split(' ').slice(1).map(Number);for(let i=0;i<a.length;i+=2)v.barr.push({t:a[i],n:a[i+1]})}
+  else if(ln.startsWith('P ')){const a=ln.split(' ').map(Number);v.pieces[a[1]]={t:a[2],c:a[3],form:a[4],z:a[5],m:a[6]}}
+  else if(ln.startsWith('F ')){v.fen=ln.slice(2)}
+  else if(ln.startsWith('L ')){const p=ln.split(' ');v.moves.push({f:+p[2],t:+p[3],k:+p[4],a:+p[5],text:p.slice(6).join(' ')})}
+  else if(ln.startsWith('ERR')){v.err=ln}
+ }
+ return v;
+}
+const $=id=>document.getElementById(id);
+let cfg=null,hist=[],ended=null,view=null,sel=null,busy=false;
+const save=()=>{try{localStorage.setItem('ss-game',JSON.stringify({cfg,hist,ended}))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('ss-game'));if(s&&s.cfg&&Array.isArray(s.hist))return s}catch(e){}return null};
+function sqName(s){return String.fromCharCode(97+s%11)+(Math.floor(s/11)+1)}
+function eff(p){return p.t===20&&p.form?p.form:p.t}
+async function refresh(){
+ busy=true;
+ const lines=['new '+cfg.cl.join(' ')+' '+cfg.first];
+ hist.forEach(h=>lines.push('mv '+h.f+' '+h.t+' '+h.k+' '+h.a));
+ if(ended)lines.push(ended);
+ view=parse(await engine(lines));
+ busy=false;sel=null;render();save();
+}
+function legalFrom(s){return view.moves.filter(m=>m.f===s&&m.k!==10&&m.k!==12)}
+function drawBoard(){
+ const b=$('board');b.textContent='';
+ const last=hist.length?hist[hist.length-1]:null;
+ const targets={};
+ if(sel){
+  const ms=sel.type==='sq'?legalFrom(sel.sq):view.moves.filter(m=>m.k===10&&m.f===sel.cl);
+  ms.forEach(m=>{const d=targets[m.t]||(targets[m.t]={n:0,k:m.k});d.n++;if(m.k===0)d.k=0});
+ }
+ const over=view.G.result!==0;
+ for(let r=10;r>=0;r--){
+  const lab=document.createElement('div');lab.className='lab';lab.textContent=r+1;b.appendChild(lab);
+  for(let f=0;f<11;f++){
+   const s=r*11+f,d=document.createElement('div');
+   d.className='sq '+((r+f)%2?'d':'l')+(r===5?' front':'')+((r<3||r>7)&&f>=4&&f<=6?' cit':'');
+   d.dataset.sq=s;
+   if(last&&!over&&(last.t===s||(last.f===s&&last.k!==10)))d.classList.add('last');
+   const p=view.pieces[s];
+   if(p){
+    const e=eff(p),pc=document.createElement('div');
+    pc.className='pc '+(p.c?'b':'w')+(e===1?' k':'')+(p.z>0?' held':'')+(p.m>0?' rest':'');
+    pc.textContent=LET[e];pc.title=NAME[e]+(p.t===20&&p.form?' (Mimic)':'')+' '+sqName(s)+(p.z>0?' - held':'')+(p.m>0?' - resting':'');
+    if(p.t===20&&p.form){const sm=document.createElement('small');sm.textContent='M';pc.appendChild(sm)}
+    d.appendChild(pc);
+    if(!over&&p.c===view.G.turn&&legalFrom(s).length+view.moves.filter(m=>m.k===12&&m.f===s).length>0)d.classList.add('mine');
+   }
+   if(sel&&sel.type==='sq'&&sel.sq===s)d.classList.add('sel');
+   const tg=targets[s];
+   if(tg){d.classList.add('go');if(p)d.classList.add('occ');
+    if(tg.k===8||tg.k===9)d.classList.add('swap');if(tg.k===7)d.classList.add('raise');if(tg.k===4)d.classList.add('volley');if(tg.k===3)d.classList.add('impale')}
+   d.onclick=()=>clickSq(s);
+   b.appendChild(d);
+  }
+  const lab2=document.createElement('div');lab2.className='lab';lab2.textContent=r+1;b.appendChild(lab2);
+ }
+ b.appendChild(document.createElement('div'));
+ for(let f=0;f<11;f++){const l=document.createElement('div');l.className='lab';l.textContent=String.fromCharCode(65+f);b.appendChild(l)}
+}
+function pips(n){let h='<span class="pips">';for(let i=0;i<5;i++)h+='<i class="'+(i<n?'':'u')+'"></i>';return h+'</span>'}
+function render(){
+ if(!view||!view.G){$('msg').textContent=view&&view.err?view.err:'engine error';$('msg').className='err';return}
+ const G=view.G,over=G.result!==0;
+ drawBoard();
+ const t=$('turn');
+ t.className=G.check&&!over?'chk':'';
+ t.textContent=over?'Game over':(G.turn?'Black':'White')+' to move'+(G.check?' - CHECK!':'');
+ $('seals').innerHTML='Seals: White '+pips(G.seals[0])+' Black '+pips(G.seals[1]);
+ $('win').textContent=over?(G.result===1?'White wins. ':G.result===2?'Black wins. ':'Draw. ')+(WHY[G.why]||''):'';
+ $('msg').className='';
+ $('msg').textContent=G.reset&&!over?'No force was left on either side: seals and Barracks were refilled once.':'';
+ const c=$('cards');c.textContent='';
+ view.barr.forEach(b=>{
+  const k=document.createElement('button');k.className='card'+(sel&&sel.type==='drop'&&sel.cl===b.t?' sel':'');
+  const can=!over&&view.moves.some(m=>m.k===10&&m.f===b.t);
+  if(!can)k.classList.add('off');
+  k.innerHTML='<b>'+LET[b.t]+'</b>'+NAME[b.t]+'<br><span>'+b.n+' left</span>';
+  k.title=RULE[b.t];
+  k.onclick=()=>{if(!can||busy)return;sel=sel&&sel.type==='drop'&&sel.cl===b.t?null:{type:'drop',cl:b.t};$('choose').className='';render()};
+  c.appendChild(k);
+ });
+ const a=$('acts');a.textContent='';
+ if(sel&&sel.type==='sq'){
+  view.moves.filter(m=>m.k===12&&m.f===sel.sq).forEach(m=>{
+   const b=document.createElement('button');b.textContent=m.a?'Become '+NAME[m.a]:'Return to Mimic form';b.onclick=()=>play(m);a.appendChild(b)});
+  view.moves.filter(m=>m.k===7&&m.f===sel.sq).length&&(a.appendChild(Object.assign(document.createElement('span'),{className:'sub',textContent:'Green squares: raise a lost Pikeman there.'})));
+ }
+ $('bundo').disabled=busy||(hist.length===0&&!ended);
+ $('bdraw').disabled=over||G.half<100;
+ $('bres').disabled=over;
+ $('fen').textContent=view.fen;
+ let rec='';
+ hist.forEach((h,i)=>{if(i%2===0)rec+='<span class="n">'+(Math.floor(i/2)+1)+'.</span> ';rec+=h.text.replace(/[<>&]/g,ch=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[ch]))+' '});
+ $('rec').innerHTML=rec||'<span class="n">No moves yet.</span>';
+ $('rec').scrollTop=1e6;
+ const lg=$('legend');lg.textContent='';
+ const inGame=new Set([1,2,3,4].concat(view.barr.map(b=>b.t)));
+ [...inGame].sort((x,y)=>x-y).forEach(i=>{const d=document.createElement('div');d.className=i>4?'in':'';d.innerHTML='<b>'+LET[i]+'</b> <strong>'+NAME[i]+'</strong> '+RULE[i];lg.appendChild(d)});
+}
+function say(t,err){const m=$('msg');m.textContent=t;m.className=err?'err':''}
+function clickSq(s){
+ if(busy||!view||view.G.result!==0)return;
+ $('choose').className='';
+ const p=view.pieces[s];
+ if(sel){
+  const cand=sel.type==='sq'?view.moves.filter(m=>m.f===sel.sq&&m.t===s&&m.k!==10&&m.k!==12):view.moves.filter(m=>m.k===10&&m.f===sel.cl&&m.t===s);
+  if(cand.length===1){play(cand[0]);return}
+  if(cand.length>1){choose(cand);return}
+ }
+ if(p&&p.c===view.G.turn&&(legalFrom(s).length||view.moves.some(m=>m.k===12&&m.f===s))){sel={type:'sq',sq:s};render();return}
+ if(sel){sel=null;render()}
+}
+function choose(cand){
+ const c=$('choose');c.textContent='';c.className='on';
+ cand.forEach(m=>{const b=document.createElement('button');
+  b.textContent=m.k===5?'Capture, then step to '+sqName(m.a)+'  ('+m.text.replace(/[+#]$/,'')+')':m.k===9?'Swap, then the Mystic moves to '+sqName(m.a)+'  ('+m.text.replace(/[+#]$/,'')+')':m.text;
+  b.onclick=()=>{c.className='';play(m)};c.appendChild(b)});
+ const x=document.createElement('button');x.textContent='Cancel';x.onclick=()=>{c.className=''};c.appendChild(x);
+}
+async function play(m){
+ if(busy)return;
+ hist.push({f:m.f,t:m.t,k:m.k,a:m.a,text:m.text});
+ $('typed').value='';$('typedmsg').textContent='';
+ await refresh();
+}
+$('bundo').onclick=async()=>{if(busy)return;if(ended)ended=null;else hist.pop();await refresh()};
+$('bres').onclick=async()=>{if(busy||!confirm((view.G.turn?'Black':'White')+' resigns?'))return;ended='resign';await refresh()};
+$('bdraw').onclick=async()=>{if(busy)return;ended='claim';await refresh()};
+$('bcopyrec').onclick=()=>{const t=hist.map((h,i)=>(i%2?'':(Math.floor(i/2)+1)+'. ')+h.text).join(' ');navigator.clipboard&&navigator.clipboard.writeText(t)};
+$('bcopyfen').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(view.fen)};
+function norm(s){let o='';for(const ch of s.toLowerCase()){if(ch==='='||ch==='*'){break}if('+#x- '.includes(ch)||ch.charCodeAt(0)>=128)continue;o+=ch}return o}
+$('typed').addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||busy||!view)return;
+ const t=norm($('typed').value);if(!t)return;
+ let c=view.moves.filter(m=>norm(m.text)===t);
+ if(!c.length){const mt=t.match(/^([a-k])(\d+)([a-k])(\d+)$/);if(mt){const f=(+mt[2]-1)*11+mt[1].charCodeAt(0)-97,to=(+mt[4]-1)*11+mt[3].charCodeAt(0)-97;c=view.moves.filter(m=>m.f===f&&m.t===to&&m.k!==10&&m.k!==12);if(c.length>1&&c.filter(m=>m.k===0).length===1)c=c.filter(m=>m.k===0)}}
+ if(c.length===1)play(c[0]);else if(c.length>1)choose(c);else $('typedmsg').textContent='Not a legal move.';
+});
+const CL='CARKZSHBITQGWNDM';
+function fillDlg(){['c0','c1','c2'].forEach((id,i)=>{const s=$(id);s.textContent='';for(const ch of CL){const o=document.createElement('option');o.value=ch;o.textContent=ch+' '+NAME[LET.indexOf(ch)];s.appendChild(o)}s.selectedIndex=i})}
+function randomCl(){const a=CL.split('');for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,3)}
+function setDlg(a){['c0','c1','c2'].forEach((id,i)=>{$(id).value=a[i]})}
+$('brand').onclick=()=>setDlg(randomCl());
+$('bnew').onclick=()=>{setDlg(randomCl());$('dlg').showModal()};
+$('dlg').addEventListener('close',async()=>{
+ if($('dlg').returnValue!=='go')return;
+ const cl=['c0','c1','c2'].map(id=>$(id).value);
+ if(new Set(cl).size<3){say('Pick three different classes.',true);return}
+ cfg={cl,first:$('first').value};hist=[];ended=null;await refresh();
+});
+fillDlg();
+const s0=load();
+if(s0){cfg=s0.cfg;hist=s0.hist;ended=s0.ended||null}else{cfg={cl:randomCl(),first:'white'}}
+refresh();
+</script>
+</body>
+</html>

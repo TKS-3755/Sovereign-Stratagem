@@ -1,0 +1,318 @@
+(=============================================================================)
+(                    CARDS, HELP, COMMANDS AND THE LOOPS                      )
+(=============================================================================)
+(One-line reference card for a piece type)
+define describe with t:
+    if t is 1:
+        print "  L  Sovereign   1 step any way; never leaves its Citadel; must not stay in check"
+    else if t is 2:
+        print "  P  Sentinel    1-2 squares any straight line, jumps; never on row 6 or beyond"
+    else if t is 3:
+        print "  F  Pikeman     1 forward, captures diagonally forward; reaching row 6 by a step makes it a Veteran"
+    else if t is 4:
+        print "  V  Veteran     Pikeman that may also move/capture sideways"
+    else if t is 5:
+        print "  C  Cavalry     L-shaped leaper (2+1)"
+    else if t is 6:
+        print "  A  Artillery   rook moves; captures only by jumping exactly one screen piece"
+    else if t is 7:
+        print "  R  Chariot     rook moves, cannot jump, cannot be swapped by the Illusionist"
+    else if t is 8:
+        print "  K  Assassin    1 step orthogonal or a 2-square diagonal leap; may be dropped on row 6"
+    else if t is 9:
+        print "  Z  Zealot      1 diagonal step; after a capture it may take one extra step (Bloodlust)"
+    else if t is 10:
+        print "  S  Ranger      1 step any way; Volley: captures a piece exactly 5 squares away in a clear straight line, without moving"
+    else if t is 11:
+        print "  H  Hoplite     1 forward or sideways; cannot be captured by an attacker standing in front of it"
+    else if t is 12:
+        print "  B  Mystic      bishop moves; moves again when an Illusionist swaps with it"
+    else if t is 13:
+        print "  I  Illusionist swaps with any friendly piece on the board (not Sentinel/Chariot/Inquisitor/base Mimic)"
+    else if t is 14:
+        print "  T  Falconer    jumps 1-3 squares in a line; cannot capture, but it gives check"
+    else if t is 15:
+        print "  Q  Inquisitor  1 step; silences and holds every piece beside it (see rules)"
+    else if t is 16:
+        print "  G  Golem       1 orthogonal step; entering a foe pushes it one square, or crushes it if it cannot move"
+    else if t is 17:
+        print "  W  Dervish     leaps exactly 2 orthogonally (no capture); Cleave removes adjacent enemy Pikemen/Veterans"
+    else if t is 18:
+        print "  N  Necromancer 1-3 squares diagonally; Raise: bring a lost Pikeman back beside it (instead of moving)"
+    else if t is 19:
+        print "  D  Dragoon     up to 3 squares orthogonally; Impale: a 3-square charge through 1-2 foes onto an empty square"
+    else if t is 20:
+        print "  M  Mimic       1 orthogonal step; spend a turn to take the form of a barracks class (then rests 2 turns)"
+    give back 0
+
+routine cmd_cards:
+    print ""
+    for t from 1 to 4:
+        call describe with t
+    print "  In this game:"
+    for k from 0 to 2:
+        call describe with item k of barr
+    print ""
+
+routine cmd_help:
+    print ""
+    print "  SOVEREIGN'S STRATAGEM: ORIGINAL        two players, one board"
+    print "  Type a move in SSN (Fe4  Axd5  K@e5  I<>e4  S!xc5  Zxd5>>e6 ...) or as coordinates (e3e4)."
+    print "  Captures: the x is optional.  Drops: letter, @, square (K@e5).  Case does not matter."
+    print ""
+    print "    moves [sq]   list the legal moves (only those of the piece on sq)"
+    print "    show         redraw the board          cards   the pieces in this game"
+    print "    record       the moves so far (SSN)    fen     the position as SS-FEN"
+    print "    undo         take back a move          draw    claim a draw (needs 50 moves without a capture, promotion or drop)"
+    print "    resign       give up                   new [letters] [white|black] [seed]   start again, e.g. new C A R black"
+    print "    help  quit"
+    print "  Mercenary letters: C A R K Z S H B I T Q G W N D M"
+    print ""
+
+routine cmd_moves:
+    Let a number be called fsq
+    Let a number be called cnt
+    set fsq to -1
+    if ntok is greater than 1:
+        set fsq to ((tok_num(1) - 1) * 11) + (lower(item (item 1 of toks) of inb) - 97)
+    set cnt to 0
+    write "  "
+    for m from 0 to nmoves - 1:
+        if fsq is less than 0 or (item m of mfrom is fsq and item m of mkind is not 10):
+            call print_text with m
+            write "  "
+            add 1 to cnt
+            if cnt mod 10 is 0:
+                print ""
+                write "  "
+    print ""
+    print "  (", cnt, " moves)"
+
+routine cmd_record:
+    Let a number be called n
+    set n to 0
+    write "  "
+    for i from 0 to plycount - 1:
+        if i mod 2 is 0:
+            write (i / 2) + 1, ". "
+        for k from 0 to (item i of htl) - 1:
+            write char item ((i * 48) + k) of htxt
+        write " "
+        if i mod 4 is 3:
+            print ""
+            write "  "
+    print ""
+
+routine show_status:
+    if gameover is 1:
+        run say_result
+    else:
+        write "  "
+        run say_side
+        write " to move."
+        if sov_attacked(turn) is 1:
+            write "  CHECK!"
+        print ""
+    if inreset is 1:
+        print "  (No force was left on either side: the Draft Seals and the Barracks were refilled once.)"
+        set inreset to 0
+
+routine show_all:
+    run show_board_term
+    run show_barracks
+    run show_status
+
+routine terminal_loop:
+    Let a number be called n
+    Let a number be called hh
+    Let a number be called m
+    while quitnow is 0:
+        if gameover is 0 and listed is not plycount:
+            set nmoves to list_moves()
+            set listed to plycount
+        if gameover is 0:
+            if turn is 0:
+                write "White> "
+            else:
+                write "Black> "
+        else:
+            write "game over> "
+        set n to read_line()
+        if n is -1:
+            set quitnow to 1
+        else:
+            run tokenize
+            if ntok is greater than 0:
+                set hh to tok_hash(0)
+                if hh is 256055991:
+                    set quitnow to 1
+                else if hh is 235548985:
+                    run cmd_help
+                else if hh is 1901060:
+                    run cmd_new
+                    run show_all
+                else if hh is 260329869 or hh is 1194922599:
+                    run show_all
+                else if hh is 139813129:
+                    if gameover is 0:
+                        run cmd_moves
+                    else:
+                        print "  The game is over."
+                else if hh is 1763763:
+                    run write_fen
+                else if hh is 2066996682:
+                    run cmd_record
+                else if hh is 264927568:
+                    run cmd_undo
+                    run show_all
+                else if hh is 226778280 or hh is 1482677077:
+                    if gameover is 1:
+                        print "  The game is over."
+                    else if halfclock is at least 100:
+                        set gameover to 1
+                        set forced to 1
+                        set result to 3
+                        set endwhy to 7
+                        run say_result
+                    else:
+                        print "  A draw can be claimed after 50 moves (100 plies) without a capture, promotion or drop; it is ", halfclock, " plies now."
+                else if hh is 2102861741:
+                    if gameover is 0:
+                        set gameover to 1
+                        set forced to 1
+                        set result to 2 - turn
+                        set endwhy to 6
+                        run say_result
+                else if hh is 1458239164:
+                    run cmd_cards
+                else if hh is 414338292:
+                    run cmd_selfplay
+                else if hh is 244711506:
+                    call cmd_load
+                    call check_end
+                    run show_all
+                else:
+                    if gameover is 1:
+                        print "  The game is over: type new, undo or quit."
+                    else:
+                        set m to find_move(0)
+                        if m is -1:
+                            print "  That is not a legal move.  Type moves to see them."
+                        else if m is -2:
+                            print "  More than one move fits; write it in full (see moves)."
+                        else:
+                            write "  "
+                            run say_side
+                            write " plays "
+                            call print_text with m
+                            print ""
+                            call play_listed with m
+                            call check_end
+                            run show_all
+
+
+(Test aid: selfplay [plies] plays random legal moves, checking the invariants)
+Create an array named kcnt with 16 slots
+
+define invariants:
+    Let a number be called ks0
+    Let a number be called ks1
+    Let a number be called n0
+    Let a number be called n1
+    Let a number be called t
+    set n0 to 0
+    set n1 to 0
+    set ks0 to -1
+    set ks1 to -1
+    for s from 0 to 120:
+        if item s of sp is not 0:
+            set t to item s of sp
+            if t is 1:
+                if item s of sc is 0:
+                    add 1 to n0
+                    set ks0 to s
+                else:
+                    add 1 to n1
+                    set ks1 to s
+            if item s of sz is greater than 2 or item s of sm is greater than 2 or item s of sz is less than 0:
+                give back 3
+            if t is 3 or t is 4:
+                if item s of sc is 0:
+                    add 100 to n0
+                else:
+                    add 100 to n1
+    if mod_of(n0, 100) is not 1 or mod_of(n1, 100) is not 1:
+        give back 1
+    if in_citadel(ks0, 0) is 0 or in_citadel(ks1, 1) is 0:
+        give back 2
+    if (n0 / 100) is greater than 6 or (n1 / 100) is greater than 6:
+        give back 4
+    give back 0
+
+define mod_of with a1 and b1:
+    give back a1 mod b1
+
+routine cmd_selfplay:
+    Let a number be called maxp
+    Let a number be called nm
+    Let a number be called pick
+    Let a number be called bad
+    set maxp to 400
+    if ntok is greater than 1:
+        set maxp to tok_num(1)
+    set bad to 0
+    while gameover is 0 and plycount is less than maxp and bad is 0:
+        set nm to gen_legal(turn, 0)
+        set pick to rnd(nm)
+        add 1 to item (item pick of mkind) of kcnt
+        call apply_move with item pick of mfrom and item pick of mto and item pick of mkind and item pick of maux
+        call check_end
+        set bad to invariants()
+    print "SP plies=", plycount, " result=", result, " why=", endwhy, " bad=", bad
+    write "K"
+    for k from 0 to 15:
+        write " ", item k of kcnt
+    print ""
+    run write_fen
+
+(The web protocol: new / mv from to kind aux / resign / claim lines, then the whole state)
+routine web_loop:
+    Let a number be called n
+    Let a number be called hh
+    Let a number be called mva
+    Let a number be called mvb
+    Let a number be called mvc
+    Let a number be called mvd
+    while quitnow is 0:
+        set n to read_line()
+        if n is -1:
+            set quitnow to 1
+        else:
+            run tokenize
+            if ntok is greater than 0:
+                set hh to tok_hash(0)
+                if hh is 1901060:
+                    run cmd_new
+                else if hh is 244711506:
+                    call cmd_load
+                else if hh is 14397:
+                    set mva to tok_num(1)
+                    set mvb to tok_num(2)
+                    set mvc to tok_num(3)
+                    set mvd to tok_num(4)
+                    call apply_move with mva and mvb and mvc and mvd
+                    call reset_check
+                else if hh is 2102861741:
+                    set gameover to 1
+                    set forced to 1
+                    set result to 2 - turn
+                    set endwhy to 6
+                else if hh is 1482677077:
+                    if halfclock is at least 100:
+                        set gameover to 1
+                        set forced to 1
+                        set result to 3
+                        set endwhy to 7
+    if forced is 0:
+        call check_end
+    run emit_web

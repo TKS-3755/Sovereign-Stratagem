@@ -1,0 +1,132 @@
+(=============================================================================)
+(                  SAVING, RESTORING AND TRIAL MOVES                          )
+(=============================================================================)
+Create an array named knr with 8 slots
+Create an array named knf with 8 slots
+
+routine init_tables2:
+    set item 0 of knr to 2
+    set item 0 of knf to 1
+    set item 1 of knr to 2
+    set item 1 of knf to -1
+    set item 2 of knr to -2
+    set item 2 of knf to 1
+    set item 3 of knr to -2
+    set item 3 of knf to -1
+    set item 4 of knr to 1
+    set item 4 of knf to 2
+    set item 5 of knr to 1
+    set item 5 of knf to -2
+    set item 6 of knr to -1
+    set item 6 of knf to 2
+    set item 7 of knr to -1
+    set item 7 of knf to -2
+
+define save_state with lv:
+    Let a number be called base
+    Let a number be called gb
+    set base to lv * 121
+    set gb to lv * 32
+    for sq from 0 to 120:
+        set item (base + sq) of s_sp to item sq of sp
+        set item (base + sq) of s_sc to item sq of sc
+        set item (base + sq) of s_sf to item sq of sf
+        set item (base + sq) of s_sz to item sq of sz
+        set item (base + sq) of s_sm to item sq of sm
+    set item gb of s_gl to item 0 of lostp
+    set item (gb + 1) of s_gl to item 1 of lostp
+    set item (gb + 2) of s_gl to item 0 of seals
+    set item (gb + 3) of s_gl to item 1 of seals
+    set item (gb + 4) of s_gl to turn
+    set item (gb + 5) of s_gl to halfclock
+    set item (gb + 6) of s_gl to momentum
+    set item (gb + 7) of s_gl to fullmove
+    set item (gb + 8) of s_gl to plycount
+    for k from 5 to 20:
+        set item (gb + 8 + k - 4) of s_gl to item k of supply
+    give back 0
+
+define restore_state with lv:
+    Let a number be called base
+    Let a number be called gb
+    set base to lv * 121
+    set gb to lv * 32
+    for sq from 0 to 120:
+        set item sq of sp to item (base + sq) of s_sp
+        set item sq of sc to item (base + sq) of s_sc
+        set item sq of sf to item (base + sq) of s_sf
+        set item sq of sz to item (base + sq) of s_sz
+        set item sq of sm to item (base + sq) of s_sm
+    set item 0 of lostp to item gb of s_gl
+    set item 1 of lostp to item (gb + 1) of s_gl
+    set item 0 of seals to item (gb + 2) of s_gl
+    set item 1 of seals to item (gb + 3) of s_gl
+    set turn to item (gb + 4) of s_gl
+    set halfclock to item (gb + 5) of s_gl
+    set momentum to item (gb + 6) of s_gl
+    set fullmove to item (gb + 7) of s_gl
+    set plycount to item (gb + 8) of s_gl
+    for k from 5 to 20:
+        set item k of supply to item (gb + 8 + k - 4) of s_gl
+    give back 0
+
+(Set up the starting formation; barr holds the three classes, supply 4 each)
+routine clear_board:
+    for sq from 0 to 120:
+        set item sq of sp to 0
+        set item sq of sc to 0
+        set item sq of sf to 0
+        set item sq of sz to 0
+        set item sq of sm to 0
+    for k from 0 to 20:
+        set item k of supply to 0
+    set item 0 of lostp to 0
+    set item 1 of lostp to 0
+    set item 0 of seals to 5
+    set item 1 of seals to 5
+    set resetdone to 0
+    set halfclock to 0
+    set momentum to 0
+    set fullmove to 1
+    set plycount to 0
+    set gameover to 0
+    set result to 0
+
+define put with sq and ptype and col:
+    set item sq of sp to ptype
+    set item sq of sc to col
+    give back 0
+
+routine setup_start:
+    run clear_board
+    for side from 0 to 1:
+        Let a number be called back
+        Let a number be called pawnrow
+        set back to 0
+        set pawnrow to 2
+        if side is 1:
+            set back to 10
+            set pawnrow to 8
+        call put with (back * 11) + 5 and 1 and side
+        call put with (back * 11) + 4 and 2 and side
+        call put with (back * 11) + 6 and 2 and side
+        for fl from 0 to 5:
+            call put with (pawnrow * 11) + (fl * 2) and 3 and side
+    for k from 0 to 2:
+        set item (item k of barr) of supply to 4
+
+(Pieces of a colour that are Pikemen or Veterans)
+define count_pikemen with col:
+    Let a number be called n
+    set n to 0
+    for sq from 0 to 120:
+        if item sq of sc is col and (item sq of sp is 3 or item sq of sp is 4):
+            add 1 to n
+    give back n
+
+(Square of a colour's Sovereign)
+define ksq_of with col:
+    for sq from 0 to 120:
+        if item sq of sp is 1 and item sq of sc is col:
+            give back sq
+    give back -1
