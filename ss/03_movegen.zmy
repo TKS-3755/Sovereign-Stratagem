@@ -299,16 +299,17 @@ define gen_golem with sq and col:
                     call addmv with sq and nb and 0 and 0
     give back 0
 
-(Dragoon: slides up to three squares over empty ground; or charges exactly three squares)
-(through 1-2 foes, landing on the empty third square (kind 3))
+(Dragoon: slides up to three squares over empty ground; or impales like a checker:)
+(it jumps 1 or 2 adjacent foes and lands on the empty square right behind them,)
+(the whole charge no longer than three squares (kind 3).)
 define gen_dragoon with sq and col:
     Let a number be called row
     Let a number be called fl
     Let a number be called nb
     Let a number be called n
-    Let a number be called foes
-    Let a number be called ok
-    Let a number be called land
+    Let a number be called s1
+    Let a number be called s2
+    Let a number be called s3
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 3:
@@ -323,20 +324,18 @@ define gen_dragoon with sq and col:
                 set n to 99
             add 1 to n
         if near_inq(sq) is 0:
-            set land to sqof(row + (item k of dr8 * 3), fl + (item k of df8 * 3))
-            if land is at least 0:
-                if item land of sp is 0:
-                    set ok to 1
-                    set foes to 0
-                    for n from 1 to 2:
-                        set nb to sqof(row + (item k of dr8 * n), fl + (item k of df8 * n))
-                        if item nb of sp is not 0:
-                            if can_cap(sq, nb) is 1:
-                                add 1 to foes
-                            else:
-                                set ok to 0
-                    if ok is 1 and foes is at least 1:
-                        call addmv with sq and land and 3 and 0
+            set s1 to sqof(row + item k of dr8, fl + item k of df8)
+            set s2 to sqof(row + (item k of dr8 * 2), fl + (item k of df8 * 2))
+            set s3 to sqof(row + (item k of dr8 * 3), fl + (item k of df8 * 3))
+            if s1 is at least 0 and s2 is at least 0:
+                if item s1 of sp is not 0 and can_cap(sq, s1) is 1 and item s2 of sp is 0:
+                    call addmv with sq and s2 and 3 and 0
+                if item s1 of sp is not 0 and can_cap(sq, s1) is 1 and item s2 of sp is not 0 and can_cap(sq, s2) is 1 and s3 is at least 0:
+                    if item s3 of sp is 0:
+                        call addmv with sq and s3 and 3 and 0
+                if item s1 of sp is 0 and item s2 of sp is not 0 and can_cap(sq, s2) is 1 and s3 is at least 0:
+                    if item s3 of sp is 0:
+                        call addmv with sq and s3 and 3 and 0
     give back 0
 
 (Necromancer: up to three squares diagonally; Raise Vanguard without moving)

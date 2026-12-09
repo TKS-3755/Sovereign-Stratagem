@@ -154,18 +154,23 @@ define in_citadel with sq and col:
     give back 0
 
 (Can the piece on from take the piece on target?  A Hoplite cannot be captured from the front:)
-(by an attacker that stands on the square directly ahead of it or further along that file.)
+(not by an attacker on the square ahead of it or on the lines running ahead and diagonally ahead.)
 define can_cap with from and target:
+    Let a number be called ahead
+    Let a number be called side
     if item target of sp is 0:
         give back 0
     if item target of sc is item from of sc:
         give back 0
     if et(target) is 11 and near_inq(target) is 0:
-        if item from of colof is item target of colof:
-            if item target of sc is 0 and item from of rowof is greater than item target of rowof:
-                give back 0
-            if item target of sc is 1 and item from of rowof is less than item target of rowof:
-                give back 0
+        set ahead to (item from of rowof) - (item target of rowof)
+        if item target of sc is 1:
+            set ahead to 0 - ahead
+        set side to (item from of colof) - (item target of colof)
+        if side is less than 0:
+            set side to 0 - side
+        if ahead is greater than 0 and (side is 0 or side is ahead):
+            give back 0
     give back 1
 
 (Small deterministic random numbers for the barracks draw)

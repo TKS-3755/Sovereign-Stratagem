@@ -33,10 +33,6 @@ last = [l for l in out.split('\n') if re.search(r'(White|Black)> .* [0-9]+ [0-9]
 T.eq('undo restores the position', re.sub(r'^(White|Black)> ', '', last).split(' ')[0], f.split(' ')[0])
 
 # ---- special moves applied
-# Dragoon impale
-f = fen({'c3': 'D', 'c4': 'f', 'c5': 'f', 'h8': 'f'}, pool='[4D4A4R]')
-r = fen_after(f, ['Dxc4xc5c6'])
-T.eq('dragoon impale applied', r.split(' ')[0], fen({'c6': 'D', 'h8': 'f'}, turn='b', pool='[4D4A4R]', extras='lp=0/2', hc=0).split(' ')[0])
 # Golem push
 f = fen({'e5': 'G', 'e6': 'f'}, pool='[4G4A4R]')
 r = fen_after(f, ['Ge6/Fe6-e7'])

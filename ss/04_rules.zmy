@@ -161,6 +161,7 @@ define gen_drops with col:
 
 (Does move i capture the piece on target?)
 define move_hits with i and target:
+    Let a number be called dist
     Let a number be called kd
     Let a number be called fr
     Let a number be called tt
@@ -175,9 +176,17 @@ define move_hits with i and target:
         give back 0
     if kd is 3:
         set fr to item i of mfrom
-        set dr to ((item tt of rowof) - (item fr of rowof)) / 3
-        set df to ((item tt of colof) - (item fr of colof)) / 3
-        for n from 1 to 2:
+        set dist to (item tt of rowof) - (item fr of rowof)
+        if dist is less than 0:
+            set dist to 0 - dist
+        set df to (item tt of colof) - (item fr of colof)
+        if df is less than 0:
+            set df to 0 - df
+        if df is greater than dist:
+            set dist to df
+        set dr to ((item tt of rowof) - (item fr of rowof)) / dist
+        set df to ((item tt of colof) - (item fr of colof)) / dist
+        for n from 1 to dist - 1:
             set nb to sqof((item fr of rowof) + (dr * n), (item fr of colof) + (df * n))
             if nb is target:
                 give back 1
@@ -268,6 +277,7 @@ define step_to with fr and tt:
 
 (Apply a move for the side to move.  Trial calls save_state/restore_state around it.)
 define do_move with fr and tt and kd and ax:
+    Let a number be called dist
     Let a number be called col
     Let a number be called fin
     Let a number be called dr
@@ -310,9 +320,17 @@ define do_move with fr and tt and kd and ax:
         call move_piece with fr and tt
         set item tt of touched to 1
     else if kd is 3:
-        set dr to ((item tt of rowof) - (item fr of rowof)) / 3
-        set df to ((item tt of colof) - (item fr of colof)) / 3
-        for n from 1 to 2:
+        set dist to (item tt of rowof) - (item fr of rowof)
+        if dist is less than 0:
+            set dist to 0 - dist
+        set df to (item tt of colof) - (item fr of colof)
+        if df is less than 0:
+            set df to 0 - df
+        if df is greater than dist:
+            set dist to df
+        set dr to ((item tt of rowof) - (item fr of rowof)) / dist
+        set df to ((item tt of colof) - (item fr of colof)) / dist
+        for n from 1 to dist - 1:
             set nb to sqof((item fr of rowof) + (dr * n), (item fr of colof) + (df * n))
             if item nb of sp is not 0:
                 call remove_at with nb
@@ -402,10 +420,15 @@ define gen_legal with col and base:
     set w to base
     for i from base to endp - 1:
         call save_state with 0
-        call do_move with item i of mfrom and item i of mto and item i of mkind and item i of maux
         set ok to 1
-        if sov_attacked(col) is 1:
-            set ok to 0
+        (a Sovereign is never actually taken: such a position is an illegal one)
+        if item i of mkind is 0 or item i of mkind is 4 or item i of mkind is 5:
+            if item (item i of mto) of sp is 1 and item (item i of mto) of sc is not col:
+                set ok to 0
+        if ok is 1:
+            call do_move with item i of mfrom and item i of mto and item i of mkind and item i of maux
+            if sov_attacked(col) is 1:
+                set ok to 0
         if ok is 1 and item i of mkind is 10:
             if sov_attacked(1 - col) is 1:
                 set ok to 0

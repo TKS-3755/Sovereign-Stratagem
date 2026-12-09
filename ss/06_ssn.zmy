@@ -80,6 +80,7 @@ define write_move with i and chk and base:
     Let a number be called df
     Let a number be called nb
     Let a number be called prom
+    Let a number be called dist
     Let a number be called first
     set fr to item i of mfrom
     set tt to item i of mto
@@ -129,9 +130,17 @@ define write_move with i and chk and base:
         call tput_sq with tt
     else if kd is 3:
         call tput_piece with fr
-        set dr to ((item tt of rowof) - (item fr of rowof)) / 3
-        set df to ((item tt of colof) - (item fr of colof)) / 3
-        for n from 1 to 2:
+        set dist to (item tt of rowof) - (item fr of rowof)
+        if dist is less than 0:
+            set dist to 0 - dist
+        set df to (item tt of colof) - (item fr of colof)
+        if df is less than 0:
+            set df to 0 - df
+        if df is greater than dist:
+            set dist to df
+        set dr to ((item tt of rowof) - (item fr of rowof)) / dist
+        set df to ((item tt of colof) - (item fr of colof)) / dist
+        for n from 1 to dist - 1:
             set nb to sqof((item fr of rowof) + (dr * n), (item fr of colof) + (df * n))
             if item nb of sp is not 0:
                 call tput with 120
