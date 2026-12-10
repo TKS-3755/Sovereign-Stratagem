@@ -7,6 +7,8 @@ make tl a global number
 make tb a global number
 make nlist a global number
 
+Create an array named zcap with 8 slots
+
 define tput with code:
     if tl is less than 47:
         set item (tb + tl) of mtxt to code
@@ -65,23 +67,7 @@ define conflict with i and j:
 
 (Write the SSN of legal move i (state is the position before the move).  chk: 0 none, 1 +, 2 #)
 define write_move with i and chk and base:
-    Let a number be called fr
-    Let a number be called tt
-    Let a number be called kd
-    Let a number be called ax
-    Let a number be called sfile
-    Let a number be called srank
-    Let a number be called amb
-    Let a number be called ofile
-    Let a number be called orank
-    Let a number be called vic
-    Let a number be called col
-    Let a number be called dr
-    Let a number be called df
-    Let a number be called nb
-    Let a number be called prom
-    Let a number be called dist
-    Let a number be called first
+    Let numbers be called fr, tt, kd, ax, sfile, srank, amb, ofile, orank, vic, col, dr, df, nb, prom, dist, first, zn, av and vs
     set fr to item i of mfrom
     set tt to item i of mto
     set kd to item i of mkind
@@ -193,9 +179,24 @@ define write_move with i and chk and base:
                             call tput with 120
                             call tput_sq with nb
             if kd is 5:
-                call tput with 62
-                call tput with 62
-                call tput_sq with ax
+                set zn to 1
+                set item 0 of zcap to tt
+                set av to ax
+                while av is greater than 0:
+                    set vs to (av mod 128) - 1
+                    set av to av / 128
+                    call tput with 62
+                    call tput with 62
+                    set amb to 0
+                    for j from 0 to zn - 1:
+                        if item j of zcap is vs:
+                            set amb to 1
+                    if item vs of sp is not 0 and vs is not fr and amb is 0:
+                        call tput with 120
+                        if zn is less than 8:
+                            set item zn of zcap to vs
+                            add 1 to zn
+                    call tput_sq with vs
             if item fr of sp is 3:
                 set prom to 0
                 if (col is 0 and item tt of rowof is at least 5) or (col is 1 and item tt of rowof is at most 5):
@@ -213,12 +214,7 @@ define write_move with i and chk and base:
 
 (List the legal moves of the side to move with their notation, check marks included.)
 define list_moves:
-    Let a number be called endl
-    Let a number be called col
-    Let a number be called chk
-    Let a number be called nopp
-    Let a number be called saved
-    Let a number be called fr
+    Let numbers be called endl, col, chk, nopp, saved and fr
     set col to turn
     set endl to gen_legal(col, 0)
     set nlist to endl

@@ -1,0 +1,836 @@
+{
+ "types": [
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  14,
+  16,
+  18,
+  19
+ ],
+ "kits": [
+  {
+   "types": [
+    11
+   ],
+   "helper": 1,
+   "mates": 1
+  },
+  {
+   "types": [
+    4,
+    4
+   ],
+   "helper": 0,
+   "mates": 8
+  },
+  {
+   "types": [
+    4,
+    7
+   ],
+   "helper": 0,
+   "mates": 35
+  },
+  {
+   "types": [
+    4,
+    11
+   ],
+   "helper": 0,
+   "mates": 5
+  },
+  {
+   "types": [
+    4,
+    10
+   ],
+   "helper": 0,
+   "mates": 50
+  },
+  {
+   "types": [
+    4,
+    14
+   ],
+   "helper": 0,
+   "mates": 36
+  },
+  {
+   "types": [
+    4,
+    19
+   ],
+   "helper": 0,
+   "mates": 4
+  },
+  {
+   "types": [
+    5,
+    5
+   ],
+   "helper": 0,
+   "mates": 5
+  },
+  {
+   "types": [
+    5,
+    8
+   ],
+   "helper": 0,
+   "mates": 9
+  },
+  {
+   "types": [
+    5,
+    7
+   ],
+   "helper": 0,
+   "mates": 9
+  },
+  {
+   "types": [
+    5,
+    10
+   ],
+   "helper": 0,
+   "mates": 54
+  },
+  {
+   "types": [
+    5,
+    11
+   ],
+   "helper": 0,
+   "mates": 11
+  },
+  {
+   "types": [
+    5,
+    14
+   ],
+   "helper": 0,
+   "mates": 36
+  },
+  {
+   "types": [
+    5,
+    12
+   ],
+   "helper": 0,
+   "mates": 11
+  },
+  {
+   "types": [
+    5,
+    16
+   ],
+   "helper": 0,
+   "mates": 9
+  },
+  {
+   "types": [
+    5,
+    18
+   ],
+   "helper": 0,
+   "mates": 6
+  },
+  {
+   "types": [
+    5,
+    19
+   ],
+   "helper": 0,
+   "mates": 7
+  },
+  {
+   "types": [
+    7,
+    7
+   ],
+   "helper": 0,
+   "mates": 500
+  },
+  {
+   "types": [
+    7,
+    8
+   ],
+   "helper": 0,
+   "mates": 8
+  },
+  {
+   "types": [
+    7,
+    11
+   ],
+   "helper": 0,
+   "mates": 47
+  },
+  {
+   "types": [
+    7,
+    10
+   ],
+   "helper": 0,
+   "mates": 327
+  },
+  {
+   "types": [
+    7,
+    14
+   ],
+   "helper": 0,
+   "mates": 343
+  },
+  {
+   "types": [
+    7,
+    12
+   ],
+   "helper": 0,
+   "mates": 14
+  },
+  {
+   "types": [
+    7,
+    16
+   ],
+   "helper": 0,
+   "mates": 8
+  },
+  {
+   "types": [
+    7,
+    18
+   ],
+   "helper": 0,
+   "mates": 7
+  },
+  {
+   "types": [
+    8,
+    8
+   ],
+   "helper": 0,
+   "mates": 4
+  },
+  {
+   "types": [
+    7,
+    19
+   ],
+   "helper": 0,
+   "mates": 119
+  },
+  {
+   "types": [
+    8,
+    11
+   ],
+   "helper": 0,
+   "mates": 10
+  },
+  {
+   "types": [
+    8,
+    10
+   ],
+   "helper": 0,
+   "mates": 48
+  },
+  {
+   "types": [
+    8,
+    14
+   ],
+   "helper": 0,
+   "mates": 60
+  },
+  {
+   "types": [
+    8,
+    12
+   ],
+   "helper": 0,
+   "mates": 14
+  },
+  {
+   "types": [
+    8,
+    16
+   ],
+   "helper": 0,
+   "mates": 8
+  },
+  {
+   "types": [
+    8,
+    18
+   ],
+   "helper": 0,
+   "mates": 7
+  },
+  {
+   "types": [
+    8,
+    19
+   ],
+   "helper": 0,
+   "mates": 5
+  },
+  {
+   "types": [
+    9,
+    10
+   ],
+   "helper": 0,
+   "mates": 32
+  },
+  {
+   "types": [
+    9,
+    11
+   ],
+   "helper": 0,
+   "mates": 2
+  },
+  {
+   "types": [
+    9,
+    14
+   ],
+   "helper": 0,
+   "mates": 12
+  },
+  {
+   "types": [
+    10,
+    10
+   ],
+   "helper": 0,
+   "mates": 93
+  },
+  {
+   "types": [
+    10,
+    11
+   ],
+   "helper": 0,
+   "mates": 31
+  },
+  {
+   "types": [
+    10,
+    14
+   ],
+   "helper": 0,
+   "mates": 256
+  },
+  {
+   "types": [
+    10,
+    12
+   ],
+   "helper": 0,
+   "mates": 106
+  },
+  {
+   "types": [
+    10,
+    16
+   ],
+   "helper": 0,
+   "mates": 28
+  },
+  {
+   "types": [
+    10,
+    18
+   ],
+   "helper": 0,
+   "mates": 70
+  },
+  {
+   "types": [
+    11,
+    11
+   ],
+   "helper": 0,
+   "mates": 4
+  },
+  {
+   "types": [
+    10,
+    19
+   ],
+   "helper": 0,
+   "mates": 74
+  },
+  {
+   "types": [
+    11,
+    14
+   ],
+   "helper": 0,
+   "mates": 37
+  },
+  {
+   "types": [
+    11,
+    12
+   ],
+   "helper": 0,
+   "mates": 10
+  },
+  {
+   "types": [
+    11,
+    16
+   ],
+   "helper": 0,
+   "mates": 6
+  },
+  {
+   "types": [
+    11,
+    18
+   ],
+   "helper": 0,
+   "mates": 7
+  },
+  {
+   "types": [
+    11,
+    19
+   ],
+   "helper": 0,
+   "mates": 8
+  },
+  {
+   "types": [
+    12,
+    12
+   ],
+   "helper": 0,
+   "mates": 50
+  },
+  {
+   "types": [
+    12,
+    14
+   ],
+   "helper": 0,
+   "mates": 122
+  },
+  {
+   "types": [
+    12,
+    16
+   ],
+   "helper": 0,
+   "mates": 14
+  },
+  {
+   "types": [
+    12,
+    18
+   ],
+   "helper": 0,
+   "mates": 51
+  },
+  {
+   "types": [
+    12,
+    19
+   ],
+   "helper": 0,
+   "mates": 14
+  },
+  {
+   "types": [
+    14,
+    16
+   ],
+   "helper": 0,
+   "mates": 48
+  },
+  {
+   "types": [
+    14,
+    18
+   ],
+   "helper": 0,
+   "mates": 70
+  },
+  {
+   "types": [
+    16,
+    16
+   ],
+   "helper": 0,
+   "mates": 4
+  },
+  {
+   "types": [
+    14,
+    19
+   ],
+   "helper": 0,
+   "mates": 81
+  },
+  {
+   "types": [
+    16,
+    18
+   ],
+   "helper": 0,
+   "mates": 7
+  },
+  {
+   "types": [
+    16,
+    19
+   ],
+   "helper": 0,
+   "mates": 5
+  },
+  {
+   "types": [
+    18,
+    18
+   ],
+   "helper": 0,
+   "mates": 13
+  },
+  {
+   "types": [
+    19,
+    19
+   ],
+   "helper": 0,
+   "mates": 17
+  },
+  {
+   "types": [
+    18,
+    19
+   ],
+   "helper": 0,
+   "mates": 7
+  },
+  {
+   "types": [
+    4,
+    5,
+    9
+   ],
+   "helper": 0,
+   "mates": 320
+  },
+  {
+   "types": [
+    4,
+    5,
+    6
+   ],
+   "helper": 0,
+   "mates": 764
+  },
+  {
+   "types": [
+    4,
+    6,
+    6
+   ],
+   "helper": 0,
+   "mates": 226
+  },
+  {
+   "types": [
+    4,
+    6,
+    8
+   ],
+   "helper": 0,
+   "mates": 511
+  },
+  {
+   "types": [
+    4,
+    6,
+    9
+   ],
+   "helper": 0,
+   "mates": 539
+  },
+  {
+   "types": [
+    4,
+    6,
+    16
+   ],
+   "helper": 0,
+   "mates": 319
+  },
+  {
+   "types": [
+    4,
+    6,
+    12
+   ],
+   "helper": 0,
+   "mates": 1154
+  },
+  {
+   "types": [
+    4,
+    6,
+    18
+   ],
+   "helper": 0,
+   "mates": 853
+  },
+  {
+   "types": [
+    4,
+    8,
+    9
+   ],
+   "helper": 0,
+   "mates": 321
+  },
+  {
+   "types": [
+    4,
+    9,
+    9
+   ],
+   "helper": 0,
+   "mates": 82
+  },
+  {
+   "types": [
+    4,
+    9,
+    16
+   ],
+   "helper": 0,
+   "mates": 201
+  },
+  {
+   "types": [
+    4,
+    9,
+    12
+   ],
+   "helper": 0,
+   "mates": 867
+  },
+  {
+   "types": [
+    4,
+    9,
+    18
+   ],
+   "helper": 0,
+   "mates": 525
+  },
+  {
+   "types": [
+    5,
+    9,
+    9
+   ],
+   "helper": 0,
+   "mates": 51
+  },
+  {
+   "types": [
+    5,
+    6,
+    9
+   ],
+   "helper": 0,
+   "mates": 541
+  },
+  {
+   "types": [
+    6,
+    6,
+    7
+   ],
+   "helper": 0,
+   "mates": 2277
+  },
+  {
+   "types": [
+    6,
+    6,
+    11
+   ],
+   "helper": 0,
+   "mates": 130
+  },
+  {
+   "types": [
+    6,
+    6,
+    10
+   ],
+   "helper": 0,
+   "mates": 832
+  },
+  {
+   "types": [
+    6,
+    6,
+    14
+   ],
+   "helper": 0,
+   "mates": 829
+  },
+  {
+   "types": [
+    6,
+    6,
+    19
+   ],
+   "helper": 0,
+   "mates": 226
+  },
+  {
+   "types": [
+    6,
+    8,
+    9
+   ],
+   "helper": 0,
+   "mates": 309
+  },
+  {
+   "types": [
+    6,
+    9,
+    9
+   ],
+   "helper": 0,
+   "mates": 137
+  },
+  {
+   "types": [
+    6,
+    7,
+    9
+   ],
+   "helper": 0,
+   "mates": 3282
+  },
+  {
+   "types": [
+    6,
+    9,
+    16
+   ],
+   "helper": 0,
+   "mates": 183
+  },
+  {
+   "types": [
+    6,
+    9,
+    12
+   ],
+   "helper": 0,
+   "mates": 736
+  },
+  {
+   "types": [
+    6,
+    9,
+    18
+   ],
+   "helper": 0,
+   "mates": 512
+  },
+  {
+   "types": [
+    6,
+    14,
+    14
+   ],
+   "helper": 0,
+   "mates": 1895
+  },
+  {
+   "types": [
+    6,
+    9,
+    19
+   ],
+   "helper": 0,
+   "mates": 503
+  },
+  {
+   "types": [
+    8,
+    9,
+    9
+   ],
+   "helper": 0,
+   "mates": 54
+  },
+  {
+   "types": [
+    7,
+    9,
+    9
+   ],
+   "helper": 0,
+   "mates": 596
+  },
+  {
+   "types": [
+    9,
+    9,
+    16
+   ],
+   "helper": 0,
+   "mates": 54
+  },
+  {
+   "types": [
+    9,
+    9,
+    12
+   ],
+   "helper": 0,
+   "mates": 216
+  },
+  {
+   "types": [
+    9,
+    9,
+    18
+   ],
+   "helper": 0,
+   "mates": 112
+  },
+  {
+   "types": [
+    9,
+    9,
+    19
+   ],
+   "helper": 0,
+   "mates": 53
+  }
+ ]
+}

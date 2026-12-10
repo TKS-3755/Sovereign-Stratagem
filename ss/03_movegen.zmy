@@ -16,9 +16,7 @@ define addmv with fr and tt and kd and ax:
 
 (Step moves: one square to each of the directions d0..d1 of the eight, empty or capture)
 define gen_steps with sq and col and d0 and d1:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
+    Let numbers be called row, fl and nb
     set row to item sq of rowof
     set fl to item sq of colof
     for k from d0 to d1:
@@ -32,10 +30,7 @@ define gen_steps with sq and col and d0 and d1:
 
 (Sliding moves along directions d0..d1 up to maxlen squares, stopping at the first piece)
 define gen_slide with sq and d0 and d1 and maxlen:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called n
+    Let numbers be called row, fl, nb and n
     set row to item sq of rowof
     set fl to item sq of colof
     for k from d0 to d1:
@@ -54,11 +49,7 @@ define gen_slide with sq and d0 and d1 and maxlen:
     give back 0
 
 define gen_artillery with sq:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called n
-    Let a number be called phase
+    Let numbers be called row, fl, nb, n and phase
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 3:
@@ -84,11 +75,7 @@ define gen_artillery with sq:
 (Jumps to listed offsets: knight (mode 0), assassin diagonals (mode 1), Dervish (mode 2),)
 (and the sentinel / falconer rays are handled in their own routines.)
 define gen_jumps with sq and col and mode and thr:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called dr
-    Let a number be called df
+    Let numbers be called row, fl, nb, dr and df
     set row to item sq of rowof
     set fl to item sq of colof
     if mode is 0:
@@ -117,10 +104,7 @@ define gen_jumps with sq and col and mode and thr:
     give back 0
 
 define gen_sentinel with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called n
+    Let numbers be called row, fl, nb and n
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 7:
@@ -135,9 +119,7 @@ define gen_sentinel with sq and col:
     give back 0
 
 define gen_sovereign with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
+    Let numbers be called row, fl and nb
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 7:
@@ -152,10 +134,7 @@ define gen_sovereign with sq and col:
 
 (Pikeman: forward step, diagonal forward capture.  Veteran adds sideways steps/captures.)
 define gen_pike with sq and col and vet:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called fw
+    Let numbers be called row, fl, nb and fw
     set row to item sq of rowof
     set fl to item sq of colof
     set fw to 1
@@ -181,10 +160,7 @@ define gen_pike with sq and col and vet:
     give back 0
 
 define gen_hoplite with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called fw
+    Let numbers be called row, fl, nb and fw
     set row to item sq of rowof
     set fl to item sq of colof
     set fw to 1
@@ -205,13 +181,72 @@ define gen_hoplite with sq and col:
                 call addmv with sq and nb and 0 and 0
     give back 0
 
-(Zealot: one diagonal step; a capture may add one bonus step (kind 5))
+(Zealot: one diagonal step.  After a capture (Bloodlust) it may take bonus steps: a step to an empty)
+(square, or another capture one square away, which can chain on.  Kind 5; aux packs the bonus steps.)
+Create an array named zsv with 100 slots
+make zr_from a global number
+make zr_to a global number
+
+define cell_save with sq and slotno:
+    set item (slotno * 5) of zsv to item sq of sp
+    set item (slotno * 5) + 1 of zsv to item sq of sc
+    set item (slotno * 5) + 2 of zsv to item sq of sf
+    set item (slotno * 5) + 3 of zsv to item sq of sz
+    set item (slotno * 5) + 4 of zsv to item sq of sm
+    give back 0
+
+define cell_load with sq and slotno:
+    set item sq of sp to item (slotno * 5) of zsv
+    set item sq of sc to item (slotno * 5) + 1 of zsv
+    set item sq of sf to item (slotno * 5) + 2 of zsv
+    set item sq of sz to item (slotno * 5) + 3 of zsv
+    set item sq of sm to item (slotno * 5) + 4 of zsv
+    give back 0
+
+(Take the piece on fr to tt, leaving fr empty; whatever stood on tt is gone)
+define zmove with fr and tt:
+    set item tt of sp to item fr of sp
+    set item tt of sc to item fr of sc
+    set item tt of sf to item fr of sf
+    set item tt of sz to item fr of sz
+    set item tt of sm to item fr of sm
+    set item fr of sp to 0
+    set item fr of sc to 0
+    set item fr of sf to 0
+    set item fr of sz to 0
+    set item fr of sm to 0
+    give back 0
+
+(The Zealot stands on cur (earlier victims already removed).  List its bonus moves from here.)
+define zchain with cur and packed and depth:
+    Let numbers be called row, fl, b2, np, mult and slotno
+    set row to item cur of rowof
+    set fl to item cur of colof
+    set mult to 1
+    for j from 1 to depth:
+        set mult to mult * 128
+    set slotno to (depth + 1) * 2
+    for k from 0 to 7:
+        set b2 to sqof(row + item k of dr8, fl + item k of df8)
+        if b2 is at least 0:
+            if item b2 of sp is 0:
+                set np to packed + ((b2 + 1) * mult)
+                call addmv with zr_from and zr_to and 5 and np
+            else if can_cap(cur, b2) is 1:
+                set np to packed + ((b2 + 1) * mult)
+                call addmv with zr_from and zr_to and 5 and np
+                if depth is less than 5:
+                    call cell_save with cur and slotno
+                    call cell_save with b2 and slotno + 1
+                    call zmove with cur and b2
+                    if near_inq(b2) is 0:
+                        call zchain with b2 and np and depth + 1
+                    call cell_load with cur and slotno
+                    call cell_load with b2 and slotno + 1
+    give back 0
+
 define gen_zealot with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called b2
-    Let a number be called saved
+    Let numbers be called row, fl and nb
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 4 to 7:
@@ -221,24 +256,21 @@ define gen_zealot with sq and col:
                 call addmv with sq and nb and 0 and 0
             else if can_cap(sq, nb) is 1:
                 call addmv with sq and nb and 0 and 0
-                (bonus: only if no Inquisitor is next to the landing square once the victim is gone)
-                set saved to item nb of sp
-                set item nb of sp to 0
+                (bonus steps only if no Inquisitor stands beside the landing square once the victim is gone)
+                call cell_save with sq and 0
+                call cell_save with nb and 1
+                call zmove with sq and nb
                 if near_inq(nb) is 0:
-                    for j from 0 to 7:
-                        set b2 to sqof((item nb of rowof) + item j of dr8, (item nb of colof) + item j of df8)
-                        if b2 is at least 0:
-                            if item b2 of sp is 0 or b2 is sq:
-                                call addmv with sq and nb and 5 and b2
-                set item nb of sp to saved
+                    set zr_from to sq
+                    set zr_to to nb
+                    call zchain with nb and 0 and 0
+                call cell_load with sq and 0
+                call cell_load with nb and 1
     give back 0
 
 (Ranger: one step in any direction; Volley at exactly five squares, clear line)
 define gen_ranger with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called ok
+    Let numbers be called row, fl, nb and ok
     set row to item sq of rowof
     set fl to item sq of colof
     call gen_steps with sq and col and 0 and 7
@@ -261,9 +293,7 @@ define gen_ranger with sq and col:
 (Falconer: jumps exactly 1..3 squares in a straight line; only to empty squares.)
 (thr = 1 also lists the occupied enemy squares it threatens.)
 define gen_falconer with sq and col and thr:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
+    Let numbers be called row, fl and nb
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 7:
@@ -276,12 +306,11 @@ define gen_falconer with sq and col and thr:
                     call addmv with sq and nb and 0 and 0
     give back 0
 
-(Golem: one orthogonal step; into a foe it pushes it, or crushes it when it cannot be pushed)
-define gen_golem with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called bh
+(Golem: one orthogonal step; into a foe it pushes it one square, or crushes it when it cannot be)
+(pushed.  A Sovereign is never pushed or crushed, but a Golem beside it gives check (thr = 1).)
+(A Sentinel is not pushed over the Frontier: that counts as blocked.)
+define gen_golem with sq and col and thr:
+    Let numbers be called row, fl, nb, bh and canpush
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 3:
@@ -290,26 +319,29 @@ define gen_golem with sq and col:
             if item nb of sp is 0:
                 call addmv with sq and nb and 0 and 0
             else if item nb of sc is not col and near_inq(sq) is 0:
-                set bh to sqof((item nb of rowof) + item k of dr8, (item nb of colof) + item k of df8)
-                if bh is at least 0 and item bh of sp is 0:
-                    (a Sovereign is never pushed out of its Citadel)
-                    if item nb of sp is not 1 or in_citadel(bh, item nb of sc) is 1:
+                if item nb of sp is 1:
+                    if thr is 1:
+                        call addmv with sq and nb and 0 and 0
+                else:
+                    set bh to sqof((item nb of rowof) + item k of dr8, (item nb of colof) + item k of df8)
+                    set canpush to 0
+                    if bh is at least 0:
+                        if item bh of sp is 0:
+                            set canpush to 1
+                    if canpush is 1 and item nb of sp is 2:
+                        if home_side(item bh of rowof) is not item nb of sc:
+                            set canpush to 0
+                    if canpush is 1:
                         call addmv with sq and nb and 1 and bh
-                else if can_cap(sq, nb) is 1:
-                    call addmv with sq and nb and 0 and 0
+                    else if can_cap(sq, nb) is 1:
+                        call addmv with sq and nb and 0 and 0
     give back 0
 
 (Dragoon: slides up to three squares over empty ground; or impales like a checker:)
 (it jumps 1 or 2 adjacent foes and lands on the empty square right behind them,)
 (the whole charge no longer than three squares (kind 3).)
 define gen_dragoon with sq and col:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called nb
-    Let a number be called n
-    Let a number be called s1
-    Let a number be called s2
-    Let a number be called s3
+    Let numbers be called row, fl, nb, n, s1, s2 and s3
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 3:

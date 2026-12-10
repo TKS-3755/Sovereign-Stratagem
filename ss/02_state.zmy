@@ -23,8 +23,7 @@ routine init_tables2:
     set item 7 of knf to -2
 
 define save_state with lv:
-    Let a number be called base
-    Let a number be called gb
+    Let numbers be called base and gb
     set base to lv * 121
     set gb to lv * 32
     for sq from 0 to 120:
@@ -47,8 +46,7 @@ define save_state with lv:
     give back 0
 
 define restore_state with lv:
-    Let a number be called base
-    Let a number be called gb
+    Let numbers be called base and gb
     set base to lv * 121
     set gb to lv * 32
     for sq from 0 to 120:
@@ -72,6 +70,7 @@ define restore_state with lv:
 
 (Set up the starting formation; barr holds the three classes, supply 4 each)
 routine clear_board:
+    set lastinq to -1
     for sq from 0 to 120:
         set item sq of sp to 0
         set item sq of sc to 0
@@ -100,8 +99,7 @@ define put with sq and ptype and col:
 routine setup_start:
     run clear_board
     for side from 0 to 1:
-        Let a number be called back
-        Let a number be called pawnrow
+        Let numbers be called back and pawnrow
         set back to 0
         set pawnrow to 2
         if side is 1:

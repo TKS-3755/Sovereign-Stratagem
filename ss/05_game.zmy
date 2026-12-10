@@ -2,7 +2,7 @@
 (              GAME FLOW: HISTORY, REPETITION, ENDINGS, RESETS                )
 (=============================================================================)
 (result: 0 playing, 1 White wins, 2 Black wins, 3 draw)
-(endwhy: 1 Sovereign taken (mate)  2 immobilized  3 both immobilized  4 threefold)
+(endwhy: 1 checkmate  3 stalemate  4 threefold  9 Inquisitor beside the Sovereign)
 (        5 eighty-move rule  6 resignation  7 draw claimed  8 no material after the reset)
 make endwhy a global number
 make inreset a global number
@@ -18,26 +18,71 @@ define pos_hash:
             set h to h + 9000 + (item s of sm * 77)
     give back h
 
-(Can this colour still hope to take a Sovereign?  Illusionists, Falconers and base Mimics cannot.)
-define has_force with col:
-    Let a number be called t
+Create an array named kc with 24 slots
+Create an array named kc2 with 24 slots
+
+(May a Mimic / Almighty take the form of class t?)
+define mimic_can with t:
+    if t is 8 or t is 20 or t is less than 4 or t is greater than 19:
+        give back 0
+    if household is 1:
+        give back 1
+    if t is 4:
+        give back 0
+    for k from 0 to 2:
+        if item k of barr is t:
+            give back 1
+    give back 0
+
+(Could this colour ever checkmate?  Its pieces must contain one of the mating kits of tools/kits.py: Pikemen count as Veterans, an Inquisitor always can, a Mimic fills any slotno it may become, a helper kit needs one enemy piece besides the Sovereign.)
+define can_mate with col:
+    Let numbers be called t, mm, mm2, oth, ok and kt
+    for t from 0 to 23:
+        set item t of kc to 0
+    set mm to 0
+    set oth to 0
     for s from 0 to 120:
-        if item s of sp is not 0 and item s of sc is col:
+        if item s of sp is not 0:
             set t to item s of sp
-            if t is 3 or t is 4:
+            if item s of sc is col:
+                if t is 3:
+                    set t to 4
+                if t is 20:
+                    add 1 to mm
+                else:
+                    add 1 to item t of kc
+            else if t is not 1:
+                add 1 to oth
+    if item 15 of kc is greater than 0:
+        give back 1
+    if mm is greater than 0 and mimic_can(15) is 1:
+        give back 1
+    for i from 0 to nkits - 1:
+        if item i of kit_h is 0 or oth is greater than 0:
+            for t from 0 to 23:
+                set item t of kc2 to item t of kc
+            set mm2 to mm
+            set ok to 1
+            for slotno from 0 to 2:
+                if slotno is 0:
+                    set kt to item i of kit_a
+                else if slotno is 1:
+                    set kt to item i of kit_b
+                else:
+                    set kt to item i of kit_c
+                if kt is not 0 and ok is 1:
+                    if item kt of kc2 is greater than 0:
+                        subtract 1 from item kt of kc2
+                    else if mm2 is greater than 0 and mimic_can(kt) is 1:
+                        subtract 1 from mm2
+                    else:
+                        set ok to 0
+            if ok is 1:
                 give back 1
-            if t is at least 5 and t is not 13 and t is not 14 and t is not 20:
-                give back 1
-            if t is 20:
-                if item s of sf is not 0 and item s of sf is not 13 and item s of sf is not 14:
-                    give back 1
-                for k from 0 to 2:
-                    if item k of barr is not 13 and item k of barr is not 14 and item k of barr is not 20:
-                        give back 1
     give back 0
 
 define reset_check:
-    if has_force(0) is 0 and has_force(1) is 0 and item 0 of seals is 0 and item 1 of seals is 0:
+    if item 0 of seals is 0 and item 1 of seals is 0 and resetdone is 0 and can_mate(0) is 0 and can_mate(1) is 0:
         if resetdone is 0:
             set resetdone to 1
             set item 0 of seals to 5
@@ -52,12 +97,25 @@ routine start_history:
 
 (Is the game over after the last move?  Sets result and endwhy.)
 define check_end:
-    Let a number be called reps
-    Let a number be called nlegal
-    Let a number be called nother
-    Let a number be called inchk
+    Let numbers be called reps, nlegal, nother, inchk, eks, dr, df and found
     set gameover to 0
     set reps to 0
+    (An Inquisitor that has just moved beside the enemy Sovereign wins unless that Sovereign can take it)
+    set eks to ksq_of(turn)
+    if lastinq is at least 0 and eks is at least 0:
+        set dr to (item lastinq of rowof) - (item eks of rowof)
+        set df to (item lastinq of colof) - (item eks of colof)
+        if dr is at least -1 and dr is at most 1 and df is at least -1 and df is at most 1:
+            set nlegal to gen_legal(turn, 0)
+            set found to 0
+            for i from 0 to nlegal - 1:
+                if item i of mfrom is eks and item i of mto is lastinq:
+                    set found to 1
+            if found is 0:
+                set gameover to 1
+                set result to 2 - turn
+                set endwhy to 9
+                give back 0
     for i from 0 to plycount:
         if item i of hist_h is item plycount of hist_h:
             add 1 to reps
@@ -72,7 +130,7 @@ define check_end:
         set endwhy to 5
         give back 0
     call reset_check
-    if has_force(0) is 0 and has_force(1) is 0 and item 0 of seals is 0 and item 1 of seals is 0:
+    if item 0 of seals is 0 and item 1 of seals is 0 and resetdone is 0 and can_mate(0) is 0 and can_mate(1) is 0:
         set gameover to 1
         set result to 3
         set endwhy to 8
@@ -84,12 +142,8 @@ define check_end:
         if inchk is 1:
             set endwhy to 1
             set result to 2 - turn
-            give back 0
-        set nother to gen_legal(1 - turn, 0)
-        if nother is greater than 0:
-            set endwhy to 2
-            set result to 2 - turn
         else:
+            (stalemate, as in chess)
             set endwhy to 3
             set result to 3
     give back 0
@@ -101,5 +155,6 @@ define apply_move with fr and tt and kd and ax:
     set item plycount of hist_kind to kd
     set item plycount of hist_aux to ax
     call do_move with fr and tt and kd and ax
+    set lastinq to g_inq
     set item plycount of hist_h to pos_hash()
     give back 0

@@ -8,14 +8,14 @@ def tail(out, n=6):
 # ---- checkmate: two rooks, no seals to block
 f = fen({'a2': 'r', 'h1': 'r'}, seals=(0, 5))
 out = play(f, [])
-T.eq('mate is reported', 'BLACK WINS' in out and 'Sovereign taken' in out, True)
+T.eq('mate is reported', 'BLACK WINS' in out and 'Checkmate' in out, True)
 # ---- the same with a seal: dropping a blocker on g1 saves White
 f = fen({'a2': 'r', 'h1': 'r'}, seals=(1, 5), pool='[4C4A4S]')
 T.eq('a drop can block a check', 'C@g1' in moves_of(f) or 'C@g1' in moves_of(f), True)
 # ---- immobilization
 f = fen({'a2': 'r', 'e5': 'r', 'g5': 'r'}, seals=(0, 5))
 out = play(f, [])
-T.eq('immobilized side loses', 'BLACK WINS' in out and 'Immobilized' in out, True)
+T.eq('no legal move and no check is a stalemate draw', 'DRAW' in out and 'Stalemate' in out, True)
 f = fen({'a2': 'r', 'e5': 'r', 'g5': 'r'}, seals=(1, 5), pool='[4C4A4R]')
 T.eq('a seal keeps the game alive', 'BLACK WINS' in play(f, []), False)
 
@@ -75,4 +75,51 @@ r = fen_after(f, ['Me4»C°'])
 T.eq('mimic stationary after transforming', 'mf=e4:5:2' in r, True)
 out = run(['load ' + r.replace(' b mf', ' w mf'), 'moves e4'])
 T.eq('transformed mimic can only change back', set(x.rstrip('+#') for x in re.findall(r'M\S+', out)) >= {'M«C°e4'}, True)
+
+# ---- Inquisitor: beside the enemy Sovereign it wins unless the Sovereign can take it
+f = fen({'e7': 'Q', 'f9': 'l'}, pool='[4C4A4R]', seals=(0, 0))      # row 8 is outside the Citadel: the Sovereign cannot take
+out = play(f, ['Qe8'])
+T.eq('Inquisitor beside the Sovereign wins', 'WHITE WINS' in out and 'Inquisitor' in out, True)
+f = fen({'e8': 'Q', 'f10': 'l'}, pool='[4C4A4R]', seals=(0, 0))      # e9 is inside the Citadel, unprotected: the Sovereign may take it
+out = play(f, ['Qe9'])
+T.eq('unprotected Inquisitor inside the Citadel does not win', 'WHITE WINS' in out, False)
+T.eq('...the Sovereign may capture it although held', 'Lxe9' in (moves_of(fen({'e9': 'Q', 'f10': 'l'}, turn='b', seals=(0, 0))) or set()) or 'lxe9' in (moves_of(fen({'e9': 'Q', 'f10': 'l'}, turn='b', seals=(0, 0))) or set()), True)
+f = fen({'e8': 'Q', 'e1': 'R', 'f10': 'l'}, pool='[4C4A4R]', seals=(0, 0))      # the rook on e1 protects e9
+out = play(f, ['Qe9'])
+T.eq('protected Inquisitor inside the Citadel wins', 'WHITE WINS' in out, True)
+# Inquisitors ignore each other
+f = fen({'e5': 'Q', 'e6': 'q', 'e7': 'F'}, pool='[4C4A4R]')
+T.eq('Inquisitors do not hold each other', 'Qxe6' in moves_of(f, 'e5') or any(m.startswith('Q') for m in (moves_of(f, 'e5') or [])), True)
+# Assassin drops on rows 1 and 11
+f = fen({}, pool='[4K4C4A]')
+m = moves_of(f)
+T.eq('Assassin drops on row 11', 'K@a11' in m and 'K@k11' in m, True)
+T.eq('Assassin drops on row 1', 'K@a1' in m, True)
+T.eq('Assassin drops on row 6', 'K@a6' in m, True)
+T.eq('Assassin not on row 2', 'K@a2' in m, False)
+
+# ---- Household: the Almighty
+off = moves_of(fen({'e5': 'M'}, pool='[4C4A4M]'), 'e5')
+hh = moves_of(fen({'e5': 'M'}, pool='[4C4A4M]', extras='hh=1'), 'e5')
+T.eq('Official Mimic: only barracks classes', {m for m in off if '»' in m}, {'Me5»A°', 'Me5»C°'})
+T.eq('Almighty: any class, Sentinel at home', {'Me5»G°', 'Me5»P°', 'Me5»F°', 'Me5»Q°'} <= hh, True)
+T.eq('Almighty: no Assassin, Veteran not at home', 'Me5»K°' in hh or 'Me5»V°' in hh, False)
+hv = moves_of(fen({'e8': 'M'}, pool='[4C4A4M]', extras='hh=1'), 'e8')
+T.eq('Almighty beyond the Frontier: Veteran yes, Sentinel no', 'Me8»V°' in hv and 'Me8»P°' not in hv, True)
+f2 = fen_after(fen({'e5': 'M', 'e9': 'p'}, pool='[4C4A4M]', extras='hh=1'), ['Me5»G°', 'pe9-e8'] ) if False else None
+out = play(fen({'e5': 'M', 'a9': 'p'}, pool='[4C4A4M]', extras='hh=1'), ['Me5»G°', 'pa8', 'Ge6'])
+T.eq('Almighty has no rest after transforming', 'White plays G°e6' in out, True)
+
+# ---- Unwinnable reset: only when no set of pieces on either side could ever mate
+def sealed(pieces, mv='Le1', **kw):
+    f = fen(pieces, seals=(0, 0), pool='[4C4A4R]', **kw)
+    out = fen_after(f, [mv]) or ''
+    return ' 5 5 ' in out and 'rs=1' in out
+T.eq('bare Sovereigns: reset', sealed({}, 'Le1'), True)
+T.eq('one Cavalry cannot mate: reset', sealed({'e5': 'C'}, 'Le1'), True)
+T.eq('Falconer + Illusionist cannot mate: reset', sealed({'e5': 'T', 'e6': 'I'}, 'Le1'), True)
+T.eq('two Chariots can mate: no reset', sealed({'e5': 'R', 'e6': 'R'}, 'Le1'), False)
+T.eq('Veteran + Falconer can mate: no reset', sealed({'e5': 'V', 'e6': 'T'}, 'Le1'), False)
+T.eq('an Inquisitor can win alone: no reset', sealed({'e5': 'Q'}, 'Le1'), False)
+
 sys.exit(T.done())

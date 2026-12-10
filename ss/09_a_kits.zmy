@@ -1,0 +1,70 @@
+(=============================================================================)
+(  Mating-kit search (hidden command "kit"): can this set of attackers, with a  )
+(  bare Sovereign defending in its Citadel, ever produce a checkmate?          )
+(  Used offline by tools/kits.py to build the table of the unwinnable reset.   )
+(=============================================================================)
+make mk_n a global number
+make mk_found a global number
+make mk_shown a global number
+Create an array named mk_ty with 4 slots
+Create an array named mk_ds with 6 slots
+set item 0 of mk_ds to 92 and item 1 of mk_ds to 93 and item 2 of mk_ds to 103 and item 3 of mk_ds to 104 and item 4 of mk_ds to 114 and item 5 of mk_ds to 115
+
+(Place attacker k (White) and the ones after it on every square, then test for mate)
+define mk_place with k and lo:
+    Let a number be called nxt
+    if k is mk_n:
+        set turn to 1
+        if sov_attacked(1) is 1:
+            if gen_legal(1, 0) is 0:
+                add 1 to mk_found
+                if mk_shown is 0:
+                    set mk_shown to 1
+                    run write_fen
+        give back 0
+    for sq from lo to 120:
+        if item sq of sp is 0:
+            set item sq of sp to item k of mk_ty
+            set item sq of sc to 0
+            set nxt to 0
+            if k + 1 is less than mk_n and item (k + 1) of mk_ty is item k of mk_ty:
+                set nxt to sq + 1
+            call mk_place with k + 1 and nxt
+            set item sq of sp to 0
+    give back 0
+
+routine cmd_kit:
+    Let numbers be called dsq, di, hs and helper
+    set mk_n to 0
+    for k from 0 to 2:
+        set item k of mk_ty to tok_num(k + 1)
+        if item k of mk_ty is not 0:
+            add 1 to mk_n
+    set helper to tok_num(4)
+    run clear_board
+    set household to 0
+    set item 0 of seals to 0
+    set item 1 of seals to 0
+    set item 0 of barr to 5
+    set item 1 of barr to 6
+    set item 2 of barr to 7
+    set item 5 of sp to 1
+    set item 5 of sc to 0
+    set mk_found to 0
+    set mk_shown to 0
+    for di from 0 to 5:
+        set dsq to item di of mk_ds
+        set item dsq of sp to 1
+        set item dsq of sc to 1
+        if helper is 0:
+            call mk_place with 0 and 0
+        else:
+            for hs from 0 to 120:
+                if item hs of sp is 0:
+                    set item hs of sp to 4
+                    set item hs of sc to 1
+                    call mk_place with 0 and 0
+                    set item hs of sp to 0
+        set item dsq of sp to 0
+        set item dsq of sc to 0
+    print "KIT ", item 0 of mk_ty, " ", item 1 of mk_ty, " ", item 2 of mk_ty, " ", helper, " ", mk_found

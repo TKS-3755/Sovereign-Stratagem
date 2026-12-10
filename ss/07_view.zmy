@@ -17,12 +17,7 @@ define piece_letter_at with sq:
 
 (Print one board square, 3 columns wide)
 define show_cell with sq:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called bg
-    Let a number be called col
-    Let a number be called mark
-    Let a number be called ch
+    Let numbers be called row, fl, bg, col, mark and ch
     set row to item sq of rowof
     set fl to item sq of colof
     set bg to 236
@@ -99,8 +94,7 @@ define fen_char with sq:
     give back ch
 
 routine write_fen:
-    Let a number be called empties
-    Let a number be called extra
+    Let numbers be called empties and extra
     for row from 10 to 0 by -1:
         set empties to 0
         for fl from 0 to 10:
@@ -133,6 +127,11 @@ routine write_fen:
             write ","
         write "rs=1"
         set extra to 1
+    if household is 1:
+        if extra is 1:
+            write ","
+        write "hh=1"
+        set extra to 1
     for sq from 0 to 120:
         if item sq of sp is 20 and (item sq of sf is not 0 or item sq of sm is not 0):
             if extra is 1:
@@ -151,7 +150,7 @@ routine write_fen:
 (--- the web page protocol: one line per fact ---)
 routine emit_web:
     Let a number be called n
-    print "G ", turn, " ", result, " ", endwhy, " ", item 0 of seals, " ", item 1 of seals, " ", halfclock, " ", momentum, " ", fullmove, " ", resetdone, " ", item 0 of lostp, " ", item 1 of lostp, " ", plycount, " ", sov_attacked(turn)
+    print "G ", turn, " ", result, " ", endwhy, " ", item 0 of seals, " ", item 1 of seals, " ", halfclock, " ", momentum, " ", fullmove, " ", resetdone, " ", item 0 of lostp, " ", item 1 of lostp, " ", plycount, " ", sov_attacked(turn), " ", household
     write "B"
     for k from 0 to 2:
         write " ", item k of barr, " ", item (item k of barr) of supply

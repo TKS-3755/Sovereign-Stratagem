@@ -29,6 +29,8 @@ Create an array named lostp with 2 slots
 Create an array named barr with 3 slots
 make turn a global number
 make resetdone a global number
+make household a global number
+make lastinq a global number
 make halfclock a global number
 make momentum a global number
 make fullmove a global number
@@ -125,10 +127,10 @@ define home_side with row:
 
 (Is another Inquisitor (any colour, a Mimic in Inquisitor form too) next to the square?)
 define near_inq with sq:
-    Let a number be called row
-    Let a number be called fl
-    Let a number be called k
-    Let a number be called nb
+    Let numbers be called row, fl, k and nb
+    (Inquisitors ignore each other: no aura reaches an Inquisitor)
+    if item sq of sp is not 0 and et(sq) is 15:
+        give back 0
     set row to item sq of rowof
     set fl to item sq of colof
     for k from 0 to 7:
@@ -141,8 +143,7 @@ define near_inq with sq:
 
 (Is the square inside a colour's Citadel: files E..G, ranks 1-3 / 9-11)
 define in_citadel with sq and col:
-    Let a number be called row
-    Let a number be called fl
+    Let numbers be called row and fl
     set row to item sq of rowof
     set fl to item sq of colof
     if fl is less than 4 or fl is greater than 6:
@@ -156,8 +157,7 @@ define in_citadel with sq and col:
 (Can the piece on from take the piece on target?  A Hoplite cannot be captured from the front:)
 (not by an attacker on the square ahead of it or on the lines running ahead and diagonally ahead.)
 define can_cap with from and target:
-    Let a number be called ahead
-    Let a number be called side
+    Let numbers be called ahead and side
     if item target of sp is 0:
         give back 0
     if item target of sc is item from of sc:

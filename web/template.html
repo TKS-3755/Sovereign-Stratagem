@@ -101,6 +101,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-
  <h2 style="margin-top:0">New game</h2>
  <p class="sub">Three mercenary classes fill the shared Barracks (four pieces each).</p>
  <div class="row"><select id="c0"></select><select id="c1"></select><select id="c2"></select><button type="button" id="brand">Random</button></div>
+ <p><label>Rules: <select id="rules"><option value="official">Official (Mimic)</option><option value="household">Household (Almighty)</option></select></label></p>
  <p><label>Moves first: <select id="first"><option value="white">White</option><option value="black">Black</option></select></label></p>
  <div class="row"><button class="pri" value="go" id="bgo">Start</button><button value="cancel">Cancel</button></div>
 </form></dialog>
@@ -109,15 +110,16 @@ const WASM_B64="__WASM__";
 const WORKER=`__WORKER__`;
 const LET=['','L','P','F','V','C','A','R','K','Z','S','H','B','I','T','Q','G','W','N','D','M'];
 const NAME=['','Sovereign','Sentinel','Pikeman','Veteran','Cavalry','Artillery','Chariot','Assassin','Zealot','Ranger','Hoplite','Mystic','Illusionist','Falconer','Inquisitor','Golem','Dervish','Necromancer','Dragoon','Mimic'];
-const RULE=['','1 step any way; never leaves its Citadel.','1-2 squares in any straight line, jumping; never on or beyond row 6.','1 forward; captures diagonally forward. A step onto row 6 or beyond makes it a Veteran.','Moves and captures sideways too.','L-shaped leaper.','Rook moves; captures only by jumping exactly one screen piece.','Rook moves; cannot be swapped by the Illusionist.','1 step orthogonally or a 2-square diagonal leap; may be dropped on row 6.','1 diagonal step; after a capture it may take one extra step (Bloodlust).','1 step any way; Volley captures a piece exactly 5 squares away in a clear line, without moving.','1 forward or sideways; cannot be captured by an attacker in front of it.','Bishop moves; moves again when an Illusionist swaps with it.','Swaps with any friendly piece (not Sentinel, Chariot, Inquisitor, base Mimic); not into or out of the enemy Citadel.','Jumps 1-3 squares in a line. It cannot capture, but it gives check.','1 step. Pieces beside it lose abilities and are held for a turn.','1 orthogonal step; entering a foe pushes it one square, or crushes it if it cannot move.','Leaps exactly 2 orthogonally; Cleave removes adjacent enemy Pikemen and Veterans.','Up to 3 squares diagonally; Raise brings a lost Pikeman back beside it.','Up to 3 squares orthogonally; Impale charges 3 squares through 1-2 foes onto an empty square.','1 step; spend a turn to take a Barracks form, then rests 2 turns.'];
-const WHY={1:'Sovereign taken',2:'Immobilized: no legal move while the other side can move',3:'Both sides immobilized',4:'Threefold repetition',5:'Eighty moves without a capture, promotion, drop or crossing',6:'Resignation',7:'Draw claimed (fifty-move rule)',8:'No force left on either side after the reset'};
+const RULE=['','1 step any way; never leaves its Citadel.','1-2 squares in any straight line, jumping; never on or beyond row 6.','1 forward; captures diagonally forward. A step onto row 6 or beyond makes it a Veteran.','Moves and captures sideways too.','L-shaped leaper.','Rook moves; captures only by jumping exactly one screen piece.','Rook moves; cannot jump.','1 step orthogonally or a 2-square diagonal leap; may be dropped on any empty square of row 6, row 1 or row 11.','1 diagonal step. After a capture (Bloodlust) it may step on, or capture again one square away, chaining kills.','1 step any way; Volley captures a piece exactly 5 squares away in a clear line, without moving.','1 forward or sideways; cannot be captured by an attacker in front of it.','Bishop moves; moves again when an Illusionist swaps with it.','Swaps with any friendly piece (not Sentinel, Inquisitor, base Mimic); not into or out of the enemy Citadel. Never gives check.','Jumps 1-3 squares in a line. It cannot capture. It covers squares (the Sovereign cannot step there) but its check never forces a reply.','1 step. Other pieces beside it (not Inquisitors) lose abilities and are held for a turn. Beside the enemy Sovereign it wins unless the Sovereign can take it.','1 orthogonal step; entering a foe pushes it one square, or crushes it if it cannot move. Never pushes the Sovereign, but gives check beside it.','Leaps exactly 2 orthogonally; Cleave removes adjacent enemy Pikemen and Veterans.','Up to 3 squares diagonally; Raise brings a lost Pikeman back beside it.','Up to 3 squares orthogonally; Impale charges 3 squares through 1-2 foes onto an empty square.','1 step; spend a turn to take a Barracks form, then rests 2 turns.'];
+const RULE20=[RULE[20],'1 step; spend a turn to become any piece but the Sovereign or Assassin, with no rest (Sentinel only at home, Veteran only on or beyond row 6).'];
+const WHY={1:'Checkmate',3:'Stalemate',4:'Threefold repetition',5:'Eighty moves without a capture, promotion, drop or crossing',6:'Resignation',7:'Draw claimed (fifty-move rule)',8:'No set of pieces on either side can still deliver checkmate',9:'An Inquisitor stands beside the Sovereign and it cannot take it'};
 const bytes=Uint8Array.from(atob(WASM_B64),c=>c.charCodeAt(0));
 const workerURL=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}));
 function engine(lines){return new Promise(res=>{const w=new Worker(workerURL),ch=[];w.onmessage=e=>{const m=e.data;if(m.fd===1)ch.push(m.data);else if(m.done){let n=0;ch.forEach(c=>n+=c.length);const all=new Uint8Array(n);let o=0;ch.forEach(c=>{all.set(c,o);o+=c.length});w.terminate();res(new TextDecoder().decode(all)+(m.error?'\nERR '+m.error:''))}};w.postMessage({wasm:bytes.slice(),input:lines.join('\n')+'\n'})})}
 function parse(txt){
  const v={pieces:{},moves:[],barr:[],G:null,fen:'',err:''};
  for(const ln of txt.split('\n')){
-  if(ln.startsWith('G ')){const a=ln.split(' ').map(Number);v.G={turn:a[1],result:a[2],why:a[3],seals:[a[4],a[5]],half:a[6],mom:a[7],full:a[8],reset:a[9],lost:[a[10],a[11]],ply:a[12],check:a[13]}}
+  if(ln.startsWith('G ')){const a=ln.split(' ').map(Number);v.G={turn:a[1],result:a[2],why:a[3],seals:[a[4],a[5]],half:a[6],mom:a[7],full:a[8],reset:a[9],lost:[a[10],a[11]],ply:a[12],check:a[13],hh:a[14]}}
   else if(ln.startsWith('B ')){const a=ln.split(' ').slice(1).map(Number);for(let i=0;i<a.length;i+=2)v.barr.push({t:a[i],n:a[i+1]})}
   else if(ln.startsWith('P ')){const a=ln.split(' ').map(Number);v.pieces[a[1]]={t:a[2],c:a[3],form:a[4],z:a[5],m:a[6]}}
   else if(ln.startsWith('F ')){v.fen=ln.slice(2)}
@@ -134,7 +136,8 @@ function sqName(s){return String.fromCharCode(97+s%11)+(Math.floor(s/11)+1)}
 function eff(p){return p.t===20&&p.form?p.form:p.t}
 async function refresh(){
  busy=true;
- const lines=['new '+cfg.cl.join(' ')+' '+cfg.first];
+ NAME[20]=cfg.hh?'Almighty':'Mimic';RULE[20]=RULE20[cfg.hh?1:0];
+ const lines=['new '+cfg.cl.join(' ')+' '+cfg.first+(cfg.hh?' household':' official')];
  hist.forEach(h=>lines.push('mv '+h.f+' '+h.t+' '+h.k+' '+h.a));
  if(ended)lines.push(ended);
  view=parse(await engine(lines));
@@ -161,7 +164,7 @@ function drawBoard(){
    if(p){
     const e=eff(p),pc=document.createElement('div');
     pc.className='pc '+(p.c?'b':'w')+(e===1?' k':'')+(p.z>0?' held':'')+(p.m>0?' rest':'');
-    pc.textContent=LET[e];pc.title=NAME[e]+(p.t===20&&p.form?' (Mimic)':'')+' '+sqName(s)+(p.z>0?' - held':'')+(p.m>0?' - resting':'');
+    pc.textContent=LET[e];pc.title=NAME[e]+(p.t===20&&p.form?' ('+NAME[20]+')':'')+' '+sqName(s)+(p.z>0?' - held':'')+(p.m>0?' - resting':'');
     if(p.t===20&&p.form){const sm=document.createElement('small');sm.textContent='M';pc.appendChild(sm)}
     d.appendChild(pc);
     if(!over&&p.c===view.G.turn&&legalFrom(s).length+view.moves.filter(m=>m.k===12&&m.f===s).length>0)d.classList.add('mine');
@@ -203,7 +206,7 @@ function render(){
  const a=$('acts');a.textContent='';
  if(sel&&sel.type==='sq'){
   view.moves.filter(m=>m.k===12&&m.f===sel.sq).forEach(m=>{
-   const b=document.createElement('button');b.textContent=m.a?'Become '+NAME[m.a]:'Return to Mimic form';b.onclick=()=>play(m);a.appendChild(b)});
+   const b=document.createElement('button');b.textContent=m.a?'Become '+NAME[m.a]:'Return to base form';b.onclick=()=>play(m);a.appendChild(b)});
   view.moves.filter(m=>m.k===7&&m.f===sel.sq).length&&(a.appendChild(Object.assign(document.createElement('span'),{className:'sub',textContent:'Green squares: raise a lost Pikeman there.'})));
  }
  $('bundo').disabled=busy||(hist.length===0&&!ended);
@@ -234,7 +237,7 @@ function clickSq(s){
 function choose(cand){
  const c=$('choose');c.textContent='';c.className='on';
  cand.forEach(m=>{const b=document.createElement('button');
-  b.textContent=m.k===5?'Capture, then step to '+sqName(m.a)+'  ('+m.text.replace(/[+#]$/,'')+')':m.k===9?'Swap, then the Mystic moves to '+sqName(m.a)+'  ('+m.text.replace(/[+#]$/,'')+')':m.text;
+  b.textContent=m.k===5?m.text:m.k===9?'Swap, then the Mystic moves to '+sqName(m.a)+'  ('+m.text.replace(/[+#]$/,'')+')':m.text;
   b.onclick=()=>{c.className='';play(m)};c.appendChild(b)});
  const x=document.createElement('button');x.textContent='Cancel';x.onclick=()=>{c.className=''};c.appendChild(x);
 }
@@ -267,7 +270,7 @@ $('dlg').addEventListener('close',async()=>{
  if($('dlg').returnValue!=='go')return;
  const cl=['c0','c1','c2'].map(id=>$(id).value);
  if(new Set(cl).size<3){say('Pick three different classes.',true);return}
- cfg={cl,first:$('first').value};hist=[];ended=null;await refresh();
+ cfg={cl,first:$('first').value,hh:$('rules').value==='household'};hist=[];ended=null;await refresh();
 });
 fillDlg();
 const s0=load();

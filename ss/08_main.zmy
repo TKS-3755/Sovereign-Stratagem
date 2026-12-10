@@ -21,8 +21,7 @@ make nmoves a global number
 
 (Read one line into inb; returns its length, or -1 at the end of the input)
 define read_line:
-    Let a number be called b
-    Let a number be called n
+    Let numbers be called b and n
     set n to 0
     read the next byte into b
     while input_ok is 1 and b is not 10:
@@ -36,8 +35,7 @@ define read_line:
     give back n
 
 routine tokenize:
-    Let a number be called i
-    Let a number be called inside
+    Let numbers be called i and inside
     set ntok to 0
     set inside to 0
     for i from 0 to inl - 1:
@@ -65,8 +63,7 @@ define tok_hash with k:
     give back h
 
 define tok_num with k:
-    Let a number be called v
-    Let a number be called b
+    Let numbers be called v and b
     set v to 0
     for i from item k of toks to (item k of toke) - 1:
         set b to item i of inb
@@ -105,9 +102,7 @@ define setup_game with c1 and c2 and c3 and first:
     give back 0
 
 define random_game with first:
-    Let a number be called c1
-    Let a number be called c2
-    Let a number be called c3
+    Let numbers be called c1, c2 and c3
     set c1 to 5 + rnd(16)
     set c2 to 5 + rnd(16)
     while c2 is c1:
@@ -120,14 +115,9 @@ define random_game with first:
 
 (The new command: new [classes as letters] [white|black] [seed])
 routine cmd_new:
-    Let a number be called first
-    Let a number be called got
-    Let a number be called cs0
-    Let a number be called cs1
-    Let a number be called cs2
-    Let a number be called ty
-    Let a number be called hh
+    Let numbers be called first, got, cs0, cs1, cs2, ty and hh
     set first to 0
+    set household to 0
     set got to 0
     set cs0 to 0
     set cs1 to 0
@@ -138,6 +128,10 @@ routine cmd_new:
             set first to 0
         else if hh is 1188176368:
             set first to 1
+        else if (item k of toke) - (item k of toks) is 9 and lower(item (item k of toks) of inb) is 104:
+            set household to 1
+        else if (item k of toke) - (item k of toks) is 8 and lower(item (item k of toks) of inb) is 111:
+            set household to 0
         else if (item k of toke) - (item k of toks) is 1:
             set ty to class_of(item (item k of toks) of inb)
             if ty is not 0 and got is less than 3:
@@ -157,10 +151,7 @@ routine cmd_new:
 
 (Rebuild the position from the recorded moves, dropping the last n plies)
 define rebuild with keep:
-    Let a number be called c0
-    Let a number be called c1
-    Let a number be called c2
-    Let a number be called fs
+    Let numbers be called c0, c1, c2 and fs
     set c0 to item 0 of barr
     set c1 to item 1 of barr
     set c2 to item 2 of barr
@@ -233,15 +224,7 @@ define norm_mv with m:
 
 (Find the legal move a token names: its index, -1 for none, -2 when several fit)
 define find_move with k:
-    Let a number be called nt
-    Let a number be called nm
-    Let a number be called hit
-    Let a number be called cnt
-    Let a number be called same
-    Let a number be called fsq
-    Let a number be called tsq
-    Let a number be called kind0
-    Let a number be called kind0cnt
+    Let numbers be called nt, nm, hit, cnt, same, fsq, tsq, kind0 and kind0cnt
     set nt to norm_tok(k)
     set hit to -1
     set cnt to 0
@@ -316,11 +299,11 @@ routine say_side:
 
 routine say_result:
     if endwhy is 1:
-        write "  Sovereign taken: "
-    else if endwhy is 2:
-        write "  Immobilized (no legal move while the other side can move): "
+        write "  Checkmate: "
     else if endwhy is 3:
-        write "  Both sides are immobilized: "
+        write "  Stalemate (no legal move, not in check): "
+    else if endwhy is 9:
+        write "  An Inquisitor stands beside the Sovereign and it cannot take it: "
     else if endwhy is 4:
         write "  Threefold repetition: "
     else if endwhy is 5:

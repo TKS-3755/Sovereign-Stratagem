@@ -16,11 +16,11 @@ define describe with t:
     else if t is 6:
         print "  A  Artillery   rook moves; captures only by jumping exactly one screen piece"
     else if t is 7:
-        print "  R  Chariot     rook moves, cannot jump, cannot be swapped by the Illusionist"
+        print "  R  Chariot     rook moves, cannot jump"
     else if t is 8:
-        print "  K  Assassin    1 step orthogonal or a 2-square diagonal leap; may be dropped on row 6"
+        print "  K  Assassin    1 step orthogonal or a 2-square diagonal leap; may be dropped on any empty square of row 6 or of row 1 or 11"
     else if t is 9:
-        print "  Z  Zealot      1 diagonal step; after a capture it may take one extra step (Bloodlust)"
+        print "  Z  Zealot      1 diagonal step; after a capture it may step on or capture again one square away (chain kills)"
     else if t is 10:
         print "  S  Ranger      1 step any way; Volley: captures a piece exactly 5 squares away in a clear straight line, without moving"
     else if t is 11:
@@ -28,13 +28,13 @@ define describe with t:
     else if t is 12:
         print "  B  Mystic      bishop moves; moves again when an Illusionist swaps with it"
     else if t is 13:
-        print "  I  Illusionist swaps with any friendly piece on the board (not Sentinel/Chariot/Inquisitor/base Mimic)"
+        print "  I  Illusionist swaps with any friendly piece on the board (not Sentinel/Inquisitor/base Mimic); never checks"
     else if t is 14:
-        print "  T  Falconer    jumps 1-3 squares in a line; cannot capture, but it gives check"
+        print "  T  Falconer    jumps 1-3 squares in a line; cannot capture; covers squares but its check never forces a reply"
     else if t is 15:
-        print "  Q  Inquisitor  1 step; silences and holds every piece beside it (see rules)"
+        print "  Q  Inquisitor  1 step; silences and holds every other piece beside it (not other Inquisitors); beside the enemy Sovereign it wins unless the Sovereign can take it"
     else if t is 16:
-        print "  G  Golem       1 orthogonal step; entering a foe pushes it one square, or crushes it if it cannot move"
+        print "  G  Golem       1 orthogonal step; entering a foe pushes it one square or crushes it; never pushes the Sovereign but checks it"
     else if t is 17:
         print "  W  Dervish     leaps exactly 2 orthogonally (no capture); Cleave removes adjacent enemy Pikemen/Veterans"
     else if t is 18:
@@ -42,7 +42,10 @@ define describe with t:
     else if t is 19:
         print "  D  Dragoon     up to 3 squares orthogonally; Impale: a 3-square charge through 1-2 foes onto an empty square"
     else if t is 20:
-        print "  M  Mimic       1 orthogonal step; spend a turn to take the form of a barracks class (then rests 2 turns)"
+        if household is 1:
+            print "  M  Almighty    1 orthogonal step; spend a turn to become any piece but Sovereign/Assassin (no rest; Sentinel only at home, Veteran only on/beyond row 6)"
+        else:
+            print "  M  Mimic       1 orthogonal step; spend a turn to take the form of a barracks class (then rests 2 turns)"
     give back 0
 
 routine cmd_cards:
@@ -64,14 +67,13 @@ routine cmd_help:
     print "    show         redraw the board          cards   the pieces in this game"
     print "    record       the moves so far (SSN)    fen     the position as SS-FEN"
     print "    undo         take back a move          draw    claim a draw (needs 50 moves without a capture, promotion or drop)"
-    print "    resign       give up                   new [letters] [white|black] [seed]   start again, e.g. new C A R black"
+    print "    resign       give up                   new [letters] [white|black] [official|household] [seed]   e.g. new C A R black household"
     print "    help  quit"
     print "  Mercenary letters: C A R K Z S H B I T Q G W N D M"
     print ""
 
 routine cmd_moves:
-    Let a number be called fsq
-    Let a number be called cnt
+    Let numbers be called fsq and cnt
     set fsq to -1
     if ntok is greater than 1:
         set fsq to ((tok_num(1) - 1) * 11) + (lower(item (item 1 of toks) of inb) - 97)
@@ -123,9 +125,7 @@ routine show_all:
     run show_status
 
 routine terminal_loop:
-    Let a number be called n
-    Let a number be called hh
-    Let a number be called m
+    Let numbers be called n, hh and m
     while quitnow is 0:
         if gameover is 0 and listed is not plycount:
             set nmoves to list_moves()
@@ -187,6 +187,8 @@ routine terminal_loop:
                     run cmd_cards
                 else if hh is 414338292:
                     run cmd_selfplay
+                else if hh is 1850098:
+                    run cmd_kit
                 else if hh is 244711506:
                     call cmd_load
                     call check_end
@@ -215,11 +217,7 @@ routine terminal_loop:
 Create an array named kcnt with 16 slots
 
 define invariants:
-    Let a number be called ks0
-    Let a number be called ks1
-    Let a number be called n0
-    Let a number be called n1
-    Let a number be called t
+    Let numbers be called ks0, ks1, n0, n1 and t
     set n0 to 0
     set n1 to 0
     set ks0 to -1
@@ -253,10 +251,7 @@ define mod_of with a1 and b1:
     give back a1 mod b1
 
 routine cmd_selfplay:
-    Let a number be called maxp
-    Let a number be called nm
-    Let a number be called pick
-    Let a number be called bad
+    Let numbers be called maxp, nm, pick and bad
     set maxp to 400
     if ntok is greater than 1:
         set maxp to tok_num(1)
@@ -277,12 +272,7 @@ routine cmd_selfplay:
 
 (The web protocol: new / mv from to kind aux / resign / claim lines, then the whole state)
 routine web_loop:
-    Let a number be called n
-    Let a number be called hh
-    Let a number be called mva
-    Let a number be called mvb
-    Let a number be called mvc
-    Let a number be called mvd
+    Let numbers be called n, hh, mva, mvb, mvc and mvd
     while quitnow is 0:
         set n to read_line()
         if n is -1:

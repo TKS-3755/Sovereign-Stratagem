@@ -5,9 +5,7 @@ make ldpos a global number
 
 (Read a square such as e4 or k11 from inb at ldpos; returns the square or -1; moves ldpos on)
 define read_sq_at:
-    Let a number be called fl
-    Let a number be called rk
-    Let a number be called b
+    Let numbers be called fl, rk and b
     set b to lower(item ldpos of inb)
     if b is less than 97 or b is greater than 107:
         give back -1
@@ -24,8 +22,7 @@ define read_sq_at:
     give back ((rk - 1) * 11) + fl
 
 define read_num_at:
-    Let a number be called v
-    Let a number be called b
+    Let numbers be called v and b
     set v to 0
     set b to item ldpos of inb
     while b is at least 48 and b is at most 57:
@@ -64,6 +61,7 @@ define cmd_load:
         print "  load needs a full SS-FEN."
         give back 0
     run clear_board
+    set household to 0
     for k from 0 to 2:
         set item k of barr to 0
     (placement)
@@ -122,6 +120,9 @@ define cmd_load:
             else if b is 114:
                 add 3 to ldpos
                 set resetdone to read_num_at()
+            else if b is 104:
+                add 3 to ldpos
+                set household to read_num_at()
             else if b is 109:
                 add 3 to ldpos
                 set sq to read_sq_at()

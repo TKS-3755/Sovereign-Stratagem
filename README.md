@@ -4,7 +4,7 @@ A two-player, one-screen digital version of the board game **Sovereign's Stratag
 
 * **Terminal game**: a native, dependency-free executable (about 60 KB) with a coloured board.
 * **Browser game**: one self-contained HTML file with a clickable board. The same Zoomy engine runs inside it as WebAssembly; nothing is sent anywhere.
-* **Full rules**: 11x11 board, Citadels and Frontier, base units, Draft Seals and Call to Arms, all 16 mercenary classes (three random per game), check, mate, immobilization, repetition, 50/80-move rules, the Unwinnable reset, SSN notation and SS-FEN.
+* **Full rules**: 11x11 board, Citadels and Frontier, base units, Draft Seals and Call to Arms, all 16 mercenary classes (three random per game), chess-style check, checkmate and stalemate, repetition, an Inquisitor win rule, a once-per-game reset for unwinnable positions (computed from a table of which piece sets can ever mate: `tools/kits.py`), a Household mode (Almighty instead of Mimic), 50/80-move rules, the Unwinnable reset, SSN notation and SS-FEN.
 
 No AI opponent yet: first milestone is 1-on-1 play.
 
@@ -21,7 +21,7 @@ tools/make.sh            # builds build/sovereign
 build/sovereign
 ```
 
-Commands: `moves [square]`, `show`, `cards`, `record`, `fen`, `load <SS-FEN>`, `undo`, `draw`, `resign`, `new [letters] [white|black] [seed]`, `help`, `quit`. Moves are SSN (`Fe4`, `Axd5`, `K@e5`, `I<>e4`, `S!xc5`, `Zxd5>>e6`, `Dxd5d6`, `N+Fe4`, `Me5»Q°`, ...) or coordinates (`e3e4`). Case and the `x` are optional.
+Commands: `moves [square]`, `show`, `cards`, `record`, `fen`, `load <SS-FEN>`, `undo`, `draw`, `resign`, `new [letters] [white|black] [official|household] [seed]`, `help`, `quit`. Moves are SSN (`Fe4`, `Axd5`, `K@e5`, `I<>e4`, `S!xc5`, `Zxd5>>e6`, `Dxd5d6`, `N+Fe4`, `Me5»Q°`, ...) or coordinates (`e3e4`). Case and the `x` are optional.
 
 ## Build
 
@@ -42,6 +42,6 @@ tests/run_all.sh         # build + all tests
 ## Tests
 
 * `tests/test_rules.py`: per-piece scenarios (movement, captures, abilities, drops, Inquisitor, shield wall ...), run against the real engine through `load`.
-* `tests/test_flow.py`: checkmate, immobilization, repetition, undo, special moves applied, Mimic.
+* `tests/test_flow.py`: checkmate, stalemate, the Inquisitor win, the Almighty, repetition, undo, special moves applied, Mimic.
 * `tests/fuzz.py`: random playouts across random Barracks, checking invariants (one Sovereign each, Citadel, Pikeman limit, no crashes) and that every move kind occurs.
 * `tests/browser_check.js`: headless Chromium plays clicks, a typed move, a drop and an undo, and fails on any console error.

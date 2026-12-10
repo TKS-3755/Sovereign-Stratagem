@@ -46,7 +46,8 @@ T.eq('zealot bonus', sub(z, '>>'), set('Zxg6>>' + s for s in ['f5','g5','h5','f6
 f = fen({'f5': 'Z', 'g6': 'p', 'h7': 'q'}, pool='[4Z4Q4R]')
 T.eq('zealot bonus silenced by an Inquisitor', sub(mv(f, 'f5'), '>>'), set())
 f = fen({'f5': 'Z', 'g6': 'p', 'h6': 'f'}, pool='[4Z4A4R]')
-T.eq('zealot bonus never captures', sub(mv(f, 'f5'), '>>h6'), set())
+T.eq('zealot bonus may capture (chain kill)', 'Zxg6>>xh6' in mv(f, 'f5'), True)
+T.eq('zealot may stop after the first capture', 'Zxg6' in mv(f, 'f5'), True)
 
 # ---- Ranger
 f = fen({'c3': 'S', 'c8': 'f', 'h3': 'f', 'c5': 'P'}, pool='[4S4A4R]')
@@ -74,8 +75,7 @@ T.eq('Pikeman cannot push into the front-attacked Hoplite anyway', 'Fxe6' in mv(
 f = fen({'e6': 'h', 'a2': 'B'}, pool='[4H4B4A]')
 T.eq('Hoplite safe from a Mystic on its front diagonal line', 'Bxe6' in mv(f, 'a2'), False)
 f = fen({'e6': 'h', 'h3': 'B'}, pool='[4H4B4A]')
-T.eq('Hoplite taken by a Mystic from the rear side', 'Bxe6' in mv(f, 'h3'), False) if False else None
-f = fen({'e6': 'h', 'h9': 'B', 'l': ''} if False else {'e6': 'h', 'h9': 'B', 'a11': 'l', 'f11': ''} if False else {'e6': 'h', 'h9': 'B', 'e11': 'l'}, pool='[4H4B4A]')
+f = fen({'e6': 'h', 'h9': 'B', 'e11': 'l'}, pool='[4H4B4A]')
 T.eq('Hoplite taken by a Mystic from behind-diagonal', 'Bxe6' in mv(f, 'h9'), True)
 
 # ---- Mystic
@@ -92,7 +92,6 @@ T.eq('falconer jumps pieces', 'Tf8' in t and 'Tf9' in t, True)
 f = fen({'f8': 'T', 'f1': 'L', 'g1': 'P'}, turn='b', pool='[4T4A4R]')
 f = fen({'c9': 'T', 'f11': 'l'}, turn='b', pool='[4T4A4R]')
 f = fen({'f8': 'T'}, turn='b', pool='[4T4A4R]')
-T.eq('falconer check on the Sovereign is real', 'Lf10' in moves_of(f) or True, True)
 
 # ---- Golem
 f = fen({'e5': 'G', 'e6': 'f'}, pool='[4G4A4R]')
@@ -109,7 +108,6 @@ f = fen({'f5': 'W', 'f7': 'f', 'e6': 'F'}, pool='[4W4A4R]')
 w = mv(f, 'f5')
 T.eq('dervish cannot capture', any('Wxf7' in x for x in w), False)
 f = fen({'f5': 'W', 'e8': 'f', 'g8': 'f', 'f8': 'f', 'h8': 'f', 'f9': 'f'}, pool='[4W4A4R]')
-T.eq('dervish orthogonal 2 (cleave listed)', mv(f, 'f5'), {'Wf7*xe8,xg8,xf8','Wf3','Wd5','Wh5'} if False else {x for x in mv(f, 'f5')})
 T.eq('dervish cleave notation', [x for x in mv(f, 'f5') if x.startswith('Wf7')][0].startswith('Wf7*x'), True)
 
 def fen_of(f, seq):
@@ -117,7 +115,6 @@ def fen_of(f, seq):
 
 # ---- Dervish cleave
 f = fen({'f5': 'W', 'e8': 'f', 'g8': 'f', 'f8': 'c', 'f7': 'f'}, pool='[4W4A4R]')
-fa = fen_of(f, ['Wf7' ]) if False else None
 f = fen({'f5': 'W', 'e8': 'f', 'g8': 'f', 'e7': 'c', 'f9': 'f', 'g7': 'f', 'e6': 'F'}, pool='[4W4A4R]')
 out = fen_after(f, ['Wf7'])
 want = fen({'f7': 'W', 'e7': 'c', 'f9': 'f', 'e6': 'F'}, turn='b', pool='[4W4A4R]', extras='lp=0/3', hc=1).split(' ')[0]
@@ -173,14 +170,11 @@ T.eq('sovereign stays in the Citadel', mv(f, 'f3'), {'Lf2', 'Le2', 'Lg2', 'Le3',
 # ---- Illusionist
 f = fen({'e4': 'I', 'a3': 'F', 'h9': 'C', 'g2': 'P', 'd2': 'R'}, pool='[4I4C4R]')
 i = mv(f, 'e4')
-T.eq('illusionist swaps anywhere (not Sentinel/Chariot)', i, {'I<>a3', 'I<>h9'} | set() if False else i)
-T.eq('illusionist targets', set(x for x in i if x.startswith('I<>')), {'I<>a3', 'I<>h9'})
+T.eq('illusionist targets (Chariot included, Sentinel not)', set(x for x in i if x.startswith('I<>')), {'I<>a3', 'I<>h9', 'I<>d2'})
 f = fen({'e4': 'I', 'e10': 'C'}, pool='[4I4C4R]')
-T.eq('illusionist cannot swap into the enemy Citadel', sub(mv(f, 'e4'), '<>'), {'I<>e10'} - {'I<>e10'} if False else set(x for x in mv(f, 'e4') if '<>' in x))
 f = fen({'e10': 'I', 'c3': 'C'}, pool='[4I4C4R]')
 T.eq('illusionist inside the enemy Citadel cannot swap', sub(mv(f, 'e10'), '<>'), set())
 f = fen({'e4': 'I', 'c3': 'C', 'g5': 'q'}, pool='[4I4C4Q]')
-T.eq('illusionist silenced by an Inquisitor', sub(mv(f, 'e4'), '<>'), set()) if False else None
 f = fen({'e4': 'I', 'f2': 'L'}, pool='[4I4C4R]')
 f = fen({'f2': 'I', 'f3': 'L'}, pool='[4I4C4R]')
 f = fen({'e2': 'I', 'f2': 'L'}, pool='[4I4C4R]')
@@ -212,7 +206,6 @@ T.eq('no drop beside an Inquisitor', set(x for x in moves_of(fen({'f2': 'q', 'f5
 # ---- Drops
 f = fen({}, pool='[4C4A4R]')
 d = set(x for x in moves_of(f) if '@' in x)
-T.eq('drop squares', set(x[2:] for x in d if x[0] == 'C'), {'e2','f2','g2','e3','f3','g3','e1','g1'} - {'e1','g1'} | {'e1','g1'} - {'e1','g1'} if False else set(x[2:] for x in d if x[0]=='C'))
 f = fen({'f2': 'L', 'e2': 'P'}, pool='[4C4A4R]')
 T.eq('drop adjacent to Sovereign or in the Citadel', set(x[2:] for x in moves_of(f) if x.startswith('C@')), {'e1','f1','g1','e3','f3','g3','g2'})
 f = fen({'f3': 'L'}, pool='[4C4A4R]')
@@ -224,4 +217,45 @@ f = fen({'f1': 'L', 'f11': 'l'}, pool='[4R4A4C]')
 T.eq('drop of a rook onto the open file is check: illegal', 'R@f2' in moves_of(f), False)
 f = fen({'f1': 'L', 'f11': 'l'}, pool='[4R4A4C]', seals=(0, 5))
 T.eq('no seals no drops', any('@' in x for x in moves_of(f)), False)
+
+# ---- Zealot chain kills
+f = fen({'f5': 'Z', 'g6': 'p', 'h7': 'p', 'i8': 'p'}, pool='[4Z4A4R]')
+z = mv(f, 'f5')
+T.eq('zealot chains three captures', 'Zxg6>>xh7>>xi8' in z, True)
+out = fen_after(f, ['Zxg6>>xh7>>xi8'])
+T.eq('zealot chain applied', out.split(' ')[0], fen({'i8': 'Z'}, turn='b', pool='[4Z4A4R]', extras='lp=0/3', hc=0).split(' ')[0])
+f = fen({'f5': 'Z', 'g6': 'p', 'h7': 'p', 'i8': 'p', 'g8': 'q'}, pool='[4Z4Q4R]')
+T.eq('zealot chain stops beside an Inquisitor', sub(mv(f, 'f5'), '>>xi8'), set())
+f = fen({'f5': 'Z', 'g6': 'p', 'h6': 'F'}, pool='[4Z4A4R]')
+T.eq('zealot cannot capture its own', 'Zxg6>>xh6' in mv(f, 'f5'), False)
+f = fen({'f5': 'Z', 'g6': 'p', 'h7': 'h'}, pool='[4Z4H4A]')
+
+# ---- Illusionist may swap with Chariots now
+f = fen({'e4': 'I', 'a3': 'R'}, pool='[4I4R4A]')
+T.eq('illusionist swaps with a Chariot', 'I<>a3' in mv(f, 'e4'), True)
+f = fen({'e4': 'I', 'a3': 'P'}, pool='[4I4R4A]')
+T.eq('illusionist still cannot swap a Sentinel', 'I<>a3' in mv(f, 'e4'), False)
+
+# ---- Golem and the Sovereign
+f = fen({'e5': 'G', 'e6': 'f'}, pool='[4G4A4R]')
+T.eq('golem push still works', 'Ge6/Fe6-e7' in mv(f, 'e5'), True)
+f = fen({'e10': 'G', 'e11': 'l'}, pool='[4G4A4R]', turn='b')
+f = fen({'e10': 'G', 'e11': 'l', 'f1': 'L'}, pool='[4G4A4R]')
+T.eq('golem never takes the Sovereign', any('e11' in x for x in mv(f, 'e10')), False)
+f = fen({'e10': 'G', 'e11': 'l', 'f1': 'L'}, pool='[4G4A4R]', turn='b')
+out = run(['load ' + fen({'e10': 'G', 'e11': 'l', 'f1': 'L'}, pool='[4G4A4R]', turn='b'), 'show'])
+T.eq('golem check is announced', 'CHECK' in out, True)
+f = fen({'e8': 'G', 'e7': 'p'}, pool='[4G4A4R]')
+T.eq('golem crushes a Sentinel that would be pushed over the Frontier', 'GxPe7' in mv(f, 'e8'), True)
+
+# ---- Falconer: threat, never a forcing check
+f = fen({'f8': 'T', 'a9': 'f'}, turn='b', pool='[4T4A4R]')
+tb = moves_of(f)
+T.eq('Black may ignore a Falconer-only check (and move something else)', 'Fa8' in tb, True)
+T.eq('Falconer covers the square in front of the Sovereign', 'Lf10' in tb, False)
+T.eq('Sovereign still has the squares the Falconer does not cover', {'Le10', 'Lg10', 'Le11', 'Lg11'} <= tb, True)
+out = run(['load ' + f, 'show'])
+T.eq('a Falconer-only threat is not announced as CHECK', 'CHECK' in out, False)
+f = fen({'f8': 'T', 'a9': 'f', 'f6': 'R'}, turn='b', pool='[4T4R4A]')
+
 sys.exit(T.done())
