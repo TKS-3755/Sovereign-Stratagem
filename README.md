@@ -8,7 +8,7 @@ A two-player, one-screen digital version of the board game **Sovereign's Stratag
 
 No AI opponent yet: first milestone is 1-on-1 play.
 
-> Rulebooks: [rules/Original.md](rules/Original.md), [rules/Simplified.md](rules/Simplified.md).
+> Rulebooks: [rules/Original.md](rules/Original.md) (the December 2026 revision; the engine follows it rule for rule, and `tests/test_flow.py` has a section for the rules it made explicit), [rules/Simplified.md](rules/Simplified.md).
 
 ## Play
 

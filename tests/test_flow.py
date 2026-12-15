@@ -122,4 +122,25 @@ T.eq('two Chariots can mate: no reset', sealed({'e5': 'R', 'e6': 'R'}, 'Le1'), F
 T.eq('Veteran + Falconer can mate: no reset', sealed({'e5': 'V', 'e6': 'T'}, 'Le1'), False)
 T.eq('an Inquisitor can win alone: no reset', sealed({'e5': 'Q'}, 'Le1'), False)
 
+# ---- the updated Original rulebook (December 2026): rules that were made explicit
+import re as _re
+def clocks(f, seq):
+    out = play(f, seq + ['show'])
+    m = _re.findall(r'clock (\d+), momentum (\d+)', out)
+    return m[-1]
+f = fen({'a1': 'R'}, pool='[4R4A4C]', hc=10)
+T.eq('crossing the Frontier does not reset the 50-move clock but does reset the 80-move one', clocks(f, ['Ra7']), ('11', '0'))
+f = fen({'f1': 'L', 'f2': 'A', 'f11': 'l'}, pool='[4K4A4R]')
+T.eq('a drop may not be the Screen that gives an Artillery check',
+     [m for m in moves_of(f) if m.startswith('K@f')], [])
+f = fen({'a1': 'I', 'k5': 'R', 'h9': 'F'}, pool='[4I4R4A]')
+T.eq('Illusionist swaps with any friendly piece anywhere on the board', moves_of(f, 'a1'), {'I<>k5', 'I<>h9'})
+f = fen({'e6': 'N'}, pool='[4N4A4R]', extras='lp=2/0')
+out = run(['load ' + f, 'N+Fe7', 'Lf10', 'moves e7'])
+T.eq('a raised Pikeman promotes only when it later steps forward', 'Fe8=V' in out, True)
+f = fen({'e5': 'R', 'e6': 'v'}, pool='[4N4A4R]')
+T.eq('a lost Veteran counts as a lost Pikeman', fen_after(f, ['Rxe6']).split()[4:5] == ['lp=0/1'] or 'lp=0/1' in fen_after(f, ['Rxe6']), True)
+f = fen({'e4': 'M'}, pool='[4Q0A4R]')
+T.eq('the Mimic can copy a Barracks class even with none left in the pool', 'Me4»A°' in moves_of(f, 'e4'), True)
+
 sys.exit(T.done())
